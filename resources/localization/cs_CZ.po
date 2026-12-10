@@ -1511,6 +1511,9 @@ msgstr "Zkopírovat všechny problémy"
 msgid "Copy problem"
 msgstr "Kopírovat problém"
 
+msgid "Copy these URL and header settings into your MCP client."
+msgstr "Zkopírujte tuto URL a nastavení hlaviček do svého klienta MCP."
+
 msgid "Core"
 msgstr "Jádro"
 
@@ -2526,6 +2529,9 @@ msgstr "Načítání instalovaných knihoven..."
 msgid "Loading libraries..."
 msgstr "Načítání knihoven..."
 
+msgid "Local MCP"
+msgstr "Místní MCP"
+
 msgid "Locating arduino-cli binary..."
 msgstr "Vyhledávání binárního souboru arduino-cli..."
 
@@ -2537,6 +2543,9 @@ msgstr "Log"
 
 msgid "Looking for Homebrew (brew)..."
 msgstr "Hledání Homebrew (brew)..."
+
+msgid "MCP settings"
+msgstr "Nastavení MCP"
 
 msgid "Maintainer"
 msgstr "Správce"
@@ -2746,6 +2755,9 @@ msgstr "Otevřít sériový monitor"
 
 msgid "Open Sketch...\tCtrl+O"
 msgstr "Otevřít sketch...\tCtrl+O"
+
+msgid "Open a sketch to start the local MCP server."
+msgstr "Otevřete sketch, aby se spustil místní server MCP."
 
 msgid "Open an existing Arduino sketch directory"
 msgstr "Otevřít existující adresář Arduino sketche"
@@ -3260,9 +3272,6 @@ msgstr "Přísný"
 
 msgid "Strings:"
 msgstr "Řetězce:"
-
-msgid "Switch AI model"
-msgstr "Přepnout AI model"
 
 msgid "Symbol highlight:"
 msgstr "Zvýraznění symbolu:"

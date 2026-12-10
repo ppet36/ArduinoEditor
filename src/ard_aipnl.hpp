@@ -19,8 +19,6 @@
 #pragma once
 
 #include <string>
-#include <wx/artprov.h>
-#include <wx/bmpbuttn.h>
 #include <wx/config.h>
 #include <wx/html/htmlwin.h>
 #include <wx/splitter.h>
@@ -47,7 +45,7 @@ private:
   wxStyledTextCtrl *m_inputCtrl;
   wxSplitterWindow *m_splitter = nullptr;
   wxPanel *m_inputPanel = nullptr;
-  wxBitmapButton *m_switchModelBtn = nullptr;
+  wxButton *m_modelMenuButton = nullptr;
 
   wxChoice *m_sessionChoice = nullptr;
   std::string m_currentSessionId;       // selected/active session (kept across refreshes)
@@ -71,7 +69,8 @@ private:
   void ResetChat();
   void OnRefreshSessions(wxCommandEvent &);
   void OnRefreshTimer(wxTimerEvent &);
-  void OnSwitchModelClicked(wxCommandEvent &);
+  void OnModelMenu(wxCommandEvent &);
+  void ShowMcpSettings();
   void OnHtmlLinkClicked(wxHtmlLinkEvent &event);
 
   void SetBusyUi(bool busy);

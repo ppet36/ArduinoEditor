@@ -1139,6 +1139,9 @@ msgstr ""
 msgid "Copy problem"
 msgstr ""
 
+msgid "Copy these URL and header settings into your MCP client."
+msgstr ""
+
 msgid "Core"
 msgstr ""
 
@@ -2078,6 +2081,9 @@ msgstr ""
 msgid "Loading libraries..."
 msgstr ""
 
+msgid "Local MCP"
+msgstr ""
+
 msgid "Locating arduino-cli binary..."
 msgstr ""
 
@@ -2088,6 +2094,9 @@ msgid "Log"
 msgstr ""
 
 msgid "Looking for Homebrew (brew)..."
+msgstr ""
+
+msgid "MCP settings"
 msgstr ""
 
 msgid "Maintainer"
@@ -2283,6 +2292,9 @@ msgid "Open Serial Monitor"
 msgstr ""
 
 msgid "Open Sketch...\tCtrl+O"
+msgstr ""
+
+msgid "Open a sketch to start the local MCP server."
 msgstr ""
 
 msgid "Open an existing Arduino sketch directory"
@@ -2776,9 +2788,6 @@ msgid "Strict"
 msgstr ""
 
 msgid "Strings:"
-msgstr ""
-
-msgid "Switch AI model"
 msgstr ""
 
 msgid "Symbol highlight:"

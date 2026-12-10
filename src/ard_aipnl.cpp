@@ -141,14 +141,7 @@ ArduinoAiChatPanel::ArduinoAiChatPanel(wxWindow *parent, ArduinoAiActions *actio
   Bind(wxEVT_AI_SUMMARIZATION_UPDATED, &ArduinoAiChatPanel::OnSessionTitleUpdated, this);
   Bind(wxEVT_SYS_COLOUR_CHANGED, &ArduinoAiChatPanel::OnSysColourChanged, this);
 
-  m_switchModelBtn->Bind(wxEVT_BUTTON, &ArduinoAiChatPanel::OnSwitchModelClicked, this);
   m_historyPanel->Bind(wxEVT_HTML_LINK_CLICKED, &ArduinoAiChatPanel::OnHtmlLinkClicked, this);
-
-  std::vector<AiModelSettings> models;
-  ArduinoEditorSettingsDialog::LoadAiModels(m_config, models);
-  if (m_switchModelBtn) {
-    m_switchModelBtn->Enable(models.size() > 1);
-  }
 }
 
 ArduinoAiChatPanel::~ArduinoAiChatPanel() {
@@ -159,13 +152,10 @@ ArduinoAiChatPanel::~ArduinoAiChatPanel() {
   }
 }
 
-void ArduinoAiChatPanel::ApplySettings(const AiSettings &WXUNUSED(settings)) {
-  std::vector<AiModelSettings> models;
-  ArduinoEditorSettingsDialog::LoadAiModels(m_config, models);
-
-  if (m_switchModelBtn) {
-    m_switchModelBtn->Enable(models.size() > 1);
-  }
+void ArduinoAiChatPanel::ApplySettings(const AiSettings &settings) {
+  const wxString modelName = settings.name.empty() ? settings.model : settings.name;
+  m_modelMenuButton->SetLabelText((modelName.empty() ? wxString(wxT("MCP")) : modelName) + wxT(" ▾"));
+  Layout();
 }
 
 void ArduinoAiChatPanel::InitUi() {
@@ -177,26 +167,13 @@ void ArduinoAiChatPanel::InitUi() {
   m_sessionChoice = new wxChoice(this, wxID_ANY);
   topBar->Add(m_sessionChoice, 1, wxEXPAND | wxALL, 5);
 
-  m_switchModelBtn = new wxBitmapButton(this, wxID_ANY, AEGetArtBundle(wxAEArt::SwitchModel));
+  m_modelMenuButton = new wxButton(this, wxID_ANY);
+  topBar->Add(m_modelMenuButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+  m_modelMenuButton->Bind(wxEVT_BUTTON, &ArduinoAiChatPanel::OnModelMenu, this);
 
-  m_switchModelBtn->SetToolTip(_("Switch AI model"));
-  m_switchModelBtn->SetCanFocus(false);
-  topBar->Add(m_switchModelBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM | wxRIGHT, 5);
-
-  auto *mcpButton = new wxButton(this, wxID_ANY, _("MCP"));
-  mcpButton->SetToolTip(_("Show local MCP connection settings"));
-  topBar->Add(mcpButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
-  mcpButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
-    const auto config = m_actions ? m_actions->GetLocalMcpConfiguration() : wxString();
-    if (config.IsEmpty()) {
-      wxMessageBox(_("Open a sketch to start the local MCP server."), _("Local MCP"), wxOK, this);
-      return;
-    }
-    wxTextEntryDialog dialog(this, _("Copy these URL and header settings into your MCP client."),
-                             _("Local MCP"), config, wxOK | wxTE_MULTILINE);
-    dialog.SetSize(wxSize(560, 300));
-    dialog.ShowModal();
-  });
+  AiSettings aiSettings;
+  aiSettings.Load(m_config);
+  ApplySettings(aiSettings);
 
   sizer->Add(topBar, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 5);
 
@@ -451,9 +428,7 @@ void ArduinoAiChatPanel::OnRefreshTimer(wxTimerEvent &) {
   RefreshSessionList();
 }
 
-void ArduinoAiChatPanel::OnSwitchModelClicked(wxCommandEvent &) {
-  if (m_isBusy)
-    return;
+void ArduinoAiChatPanel::OnModelMenu(wxCommandEvent &) {
   std::vector<AiModelSettings> models;
   ArduinoEditorSettingsDialog::LoadAiModels(m_config, models);
 
@@ -461,31 +436,50 @@ void ArduinoAiChatPanel::OnSwitchModelClicked(wxCommandEvent &) {
   aiSettings.Load(m_config);
 
   wxMenu menu;
-
-  for (const auto &m : models) {
-    const wxWindowID id = wxWindow::NewControlId();
-
-    wxMenuItem *it = menu.AppendRadioItem(id, m.name);
-    if (m.id == aiSettings.id) {
-      it->Check(true);
-    }
-
-    menu.Bind(
-        wxEVT_MENU,
-        [this, isModel = m, &aiSettings](wxCommandEvent &) mutable {
-          ArduinoEditorSettingsDialog::ApplyModelToAiSettings(isModel, aiSettings);
-          aiSettings.Save(m_config);
-          if (auto *frame = wxDynamicCast(GetParent(), ArduinoEditorFrame)) {
-            frame->ApplySettings(aiSettings);
-          }
-        },
-        id);
+  for (const auto &model : models) {
+    const wxString &name = model.name.empty() ? model.model : model.name;
+    auto *item = menu.AppendCheckItem(wxID_ANY, wxControl::EscapeMnemonics(name));
+    item->Check(model.id == aiSettings.id);
+    item->Enable(!m_isBusy);
   }
 
-  wxRect r = m_switchModelBtn->GetRect();
-  wxPoint pos(r.GetLeft(), r.GetBottom());
+  if (!models.empty()) {
+    menu.AppendSeparator();
+  }
+  const int mcpSettingsId = menu.Append(wxID_ANY, _("MCP settings"))->GetId();
 
-  PopupMenu(&menu, pos);
+  const int selection = m_modelMenuButton->GetPopupMenuSelectionFromUser(
+      menu, 0, m_modelMenuButton->GetSize().GetHeight());
+  if (selection == mcpSettingsId) {
+    ShowMcpSettings();
+    return;
+  }
+  if (selection == wxID_NONE || m_isBusy) {
+    return;
+  }
+
+  for (size_t i = 0; i < models.size(); ++i) {
+    if (menu.FindItemByPosition(i)->GetId() == selection && models[i].id != aiSettings.id) {
+      ArduinoEditorSettingsDialog::ApplyModelToAiSettings(models[i], aiSettings);
+      aiSettings.Save(m_config);
+      if (auto *frame = wxDynamicCast(GetParent(), ArduinoEditorFrame)) {
+        frame->ApplySettings(aiSettings);
+      }
+      return;
+    }
+  }
+}
+
+void ArduinoAiChatPanel::ShowMcpSettings() {
+  const auto config = m_actions ? m_actions->GetLocalMcpConfiguration() : wxString();
+  if (config.IsEmpty()) {
+    wxMessageBox(_("Open a sketch to start the local MCP server."), _("Local MCP"), wxOK, this);
+    return;
+  }
+  wxTextEntryDialog dialog(this, _("Copy these URL and header settings into your MCP client."),
+                           _("Local MCP"), config, wxOK | wxTE_MULTILINE);
+  dialog.SetSize(wxSize(560, 300));
+  dialog.ShowModal();
 }
 
 void ArduinoAiChatPanel::OnHtmlLinkClicked(wxHtmlLinkEvent &event) {
@@ -671,10 +665,6 @@ void ArduinoAiChatPanel::OnSysColourChanged(wxSysColourChangedEvent &event) {
   m_historyPanel->Render(/*scrollToEnd=*/false);
 
   ApplyInputColors();
-
-  if (m_switchModelBtn) {
-    m_switchModelBtn->SetBitmap(AEGetArtBundle(wxAEArt::SwitchModel));
-  }
 
   Layout();
 
