@@ -504,20 +504,18 @@ void ArduinoCoreManagerFrame::OnListContextMenu(wxContextMenuEvent &WXUNUSED(evt
   const auto &core = m_allCores[(size_t)coreIndex];
 
   wxMenu menu;
-  wxMenu *installSub = new wxMenu;
+  menu.Append(ID_CORE_MENU_INSTALL_LATEST, _("Install latest"));
 
-  installSub->Append(ID_CORE_MENU_INSTALL_LATEST, _("Latest"));
-  installSub->AppendSeparator();
-
+  wxMenu *versionsSub = new wxMenu;
   int baseId = ID_CORE_MENU_INSTALL_VERSION_BASE;
   for (size_t i = 0; i < core.availableVersions.size(); ++i) {
     int id = baseId + (int)i;
     wxString v = wxString::FromUTF8(core.availableVersions[i].c_str());
-    installSub->Append(id, v);
+    versionsSub->Append(id, v);
     m_versionMenuMap[id] = core.availableVersions[i];
   }
 
-  menu.AppendSubMenu(installSub, _("Install"));
+  menu.AppendSubMenu(versionsSub, _("Versions"))->Enable(!core.availableVersions.empty());
 
   bool installed = !core.installedVersion.empty();
   if (installed) {

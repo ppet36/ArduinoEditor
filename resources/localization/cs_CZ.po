@@ -2310,6 +2310,9 @@ msgstr "Instalační adresář:"
 msgid "Install example"
 msgstr "Nainstalovat příklad"
 
+msgid "Install latest"
+msgstr "Nainstalovat nejnovější"
+
 msgid "Install library from Git"
 msgstr "Nainstalovat knihovnu z Git"
 
@@ -3691,6 +3694,9 @@ msgstr "Verze %s"
 
 msgid "Version: "
 msgstr "Verze: "
+
+msgid "Versions"
+msgstr "Verze"
 
 msgid "View && layout"
 msgstr "Zobrazení && rozvržení"

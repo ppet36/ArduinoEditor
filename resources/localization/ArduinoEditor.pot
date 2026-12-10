@@ -1871,6 +1871,9 @@ msgstr ""
 msgid "Install example"
 msgstr ""
 
+msgid "Install latest"
+msgstr ""
+
 msgid "Install library from Git"
 msgstr ""
 
@@ -3146,6 +3149,9 @@ msgid "Version %s"
 msgstr ""
 
 msgid "Version: "
+msgstr ""
+
+msgid "Versions"
 msgstr ""
 
 msgid "View && layout"

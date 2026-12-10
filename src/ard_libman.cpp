@@ -673,20 +673,18 @@ void ArduinoLibraryManagerFrame::OnListContextMenu(wxContextMenuEvent &WXUNUSED(
   const auto &lib = m_allLibraries[(size_t)libIndex];
 
   wxMenu menu;
-  wxMenu *installSub = new wxMenu;
+  menu.Append(ID_LIB_MENU_INSTALL_LATEST, _("Install latest"));
 
-  installSub->Append(ID_LIB_MENU_INSTALL_LATEST, _("Latest"));
-  installSub->AppendSeparator();
-
+  wxMenu *versionsSub = new wxMenu;
   int baseId = ID_LIB_MENU_INSTALL_VERSION_BASE;
   for (size_t i = 0; i < lib.availableVersions.size(); ++i) {
     int id = baseId + (int)i;
     wxString v = wxString::FromUTF8(lib.availableVersions[i].c_str());
-    installSub->Append(id, v);
+    versionsSub->Append(id, v);
     m_versionMenuMap[id] = lib.availableVersions[i];
   }
 
-  menu.AppendSubMenu(installSub, _("Install"));
+  menu.AppendSubMenu(versionsSub, _("Versions"))->Enable(!lib.availableVersions.empty());
 
   // check whether this library is installed
   bool installed = false;
