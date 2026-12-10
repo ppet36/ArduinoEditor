@@ -2531,6 +2531,7 @@ bool ArduinoAiActions::LoadChatSession(const std::string &sessionId,
   wxString md;
 
   bool haveInitial = false;
+  wxString previousAssistantText;
 
   for (auto &line : lines) {
     wxString t = line;
@@ -2547,6 +2548,8 @@ bool ArduinoAiActions::LoadChatSession(const std::string &sessionId,
 
     std::string typ = ev.value("t", "");
     std::string text = ev.value("text", "");
+    if (typ != "assistant")
+      previousAssistantText.Clear();
 
     if (typ == "initial_prompt") {
       transcript = wxString::FromUTF8(text);
@@ -2570,6 +2573,11 @@ bool ArduinoAiActions::LoadChatSession(const std::string &sessionId,
       md << wxT("**You:**\n\n") << wxText << wxT("\n\n");
     } else if (typ == "assistant") {
       wxString wxText = wxString::FromUTF8(text);
+      wxString normalized = wxText;
+      normalized.Trim(true).Trim(false);
+      if (normalized.IsEmpty() || normalized == previousAssistantText)
+        continue;
+      previousAssistantText = normalized;
       transcript << wxT("\n\nASSISTANT:\n") << wxText;
 
       md << wxText << wxT("\n\n");
@@ -2614,14 +2622,18 @@ bool ArduinoAiActions::LoadChatSessionUi(const std::string &sessionId, std::vect
   wxArrayString lines = wxSplit(content, '\n', '\0');
 
   bool haveAny = false;
+  bool haveRawReply = false;
+  wxString previousAssistantText;
 
-  auto mergeOrPush = [&](AiChatUiItem &&it) {
+  auto mergeOrPush = [&](AiChatUiItem &&it, bool duplicate = false) {
     if (!outItems.empty() && outItems.back().role == it.role) {
       AiChatUiItem &prev = outItems.back();
 
-      if (!prev.text.IsEmpty() && !it.text.IsEmpty())
-        prev.text.Append(wxT("\n\n"));
-      prev.text.Append(it.text);
+      if (!duplicate) {
+        if (!prev.text.IsEmpty() && !it.text.IsEmpty())
+          prev.text.Append(wxT("\n\n"));
+        prev.text.Append(it.text);
+      }
 
       // Timestamp bubble reprezentuje "poslední" zprávu v tom slepeném bloku
       if (!it.tsUtc.empty())
@@ -2674,8 +2686,11 @@ bool ArduinoAiActions::LoadChatSessionUi(const std::string &sessionId, std::vect
     int inTok = ev.value("inputTokens", -1);
     int outTok = ev.value("outputTokens", -1);
     int totTok = ev.value("totalTokens", -1);
+    if (typ != "assistant")
+      previousAssistantText.Clear();
 
     if (typ == "user") {
+      haveRawReply = false;
       AiChatUiItem it;
       it.role = "user";
       it.text = wxString::FromUTF8(text);
@@ -2688,9 +2703,20 @@ bool ArduinoAiActions::LoadChatSessionUi(const std::string &sessionId, std::vect
       mergeOrPush(std::move(it));
       haveAny = true;
 
-    } else if (typ == "assistant_raw") {
-      const std::string sketchPath = GetSketchRoot();
+    } else if (typ == "assistant" && !haveRawReply) {
+      wxString reply = wxString::FromUTF8(text);
+      reply.Trim(true).Trim(false);
+      if (reply.IsEmpty())
+        continue;
 
+      const bool duplicate = reply == previousAssistantText;
+      previousAssistantText = reply;
+      mergeOrPush(AiChatUiItem{"assistant", wxString::FromUTF8(text), model, ts, inTok, outTok, totTok}, duplicate);
+      haveAny = true;
+    } else if (typ == "assistant_raw") {
+      // Legacy turns display the raw reply. Their assistant records restore model context.
+      haveRawReply = true;
+      const std::string sketchPath = GetSketchRoot();
       wxString reply = wxString::FromUTF8(text);
       wxString vis, payload;
 
@@ -3049,7 +3075,6 @@ void ArduinoAiActions::FinishCodexTurn(const wxString &error, bool keepProcess) 
   if (!changes.IsEmpty())
     reply << wxT("\n\n") << _("Sketch changes on disk") << changes;
   AppendAssistantPlaintextToTranscript(reply);
-  AppendChatEvent("assistant", reply);
   m_interactiveChatPayload = reply;
   m_solveSession.finished = true;
   SendDoneEventToOrigin();
@@ -3527,8 +3552,7 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
     OnAiSimpleChatError(event);
     return;
   }
-  AppendAssistantPlaintextToTranscript(reply);
-  AppendChatEvent("assistant", reply, inputTokens, outputTokens, totalTokens);
+  AppendAssistantPlaintextToTranscript(reply, inputTokens, outputTokens, totalTokens);
   m_interactiveChatPayload = reply;
   m_solveSession.finished = true;
   SendDoneEventToOrigin();
@@ -4546,7 +4570,8 @@ void ArduinoAiActions::AppendAssistantNote(AssistantNoteKind kind,
   }
 }
 
-void ArduinoAiActions::AppendAssistantPlaintextToTranscript(const wxString &text) {
+void ArduinoAiActions::AppendAssistantPlaintextToTranscript(const wxString &text,
+                                                          int inputTokens, int outputTokens, int totalTokens) {
   wxString t = text;
   t.Trim(true).Trim(false);
   if (t.IsEmpty()) {
@@ -4561,7 +4586,7 @@ void ArduinoAiActions::AppendAssistantPlaintextToTranscript(const wxString &text
   tr << wxT("\n\nASSISTANT:\n") << t;
 
   // persistence (jsonl)
-  AppendChatEvent("assistant", t);
+  AppendChatEvent("assistant", t, inputTokens, outputTokens, totalTokens);
 }
 
 void ArduinoAiActions::TrimTranscriptToLastPatchWindow(wxString &transcript) const {
@@ -5025,7 +5050,6 @@ void ArduinoAiActions::OnAiSimpleChatSuccess(wxThreadEvent &event) {
     case Action::InteractiveChat: {
       if (m_editor->m_aiSettings.UsesCliProvider()) {
         AppendAssistantPlaintextToTranscript(reply);
-        AppendChatEvent("assistant", reply);
         m_interactiveChatPayload = reply;
         SendDoneEventToOrigin();
         m_solveSession.finished = true;

@@ -249,7 +249,8 @@ private:
   void AppendAssistantNote(AssistantNoteKind kind, const wxString &detail = wxEmptyString,
                            const std::vector<AiPatchHunk> *patches = nullptr,
                            const std::vector<AiInfoRequest> *reqs = nullptr);
-  void AppendAssistantPlaintextToTranscript(const wxString &text);
+  void AppendAssistantPlaintextToTranscript(const wxString &text,
+                                            int inputTokens = -1, int outputTokens = -1, int totalTokens = -1);
   // Helper used both for live transcript and when loading session from disk.
   void TrimTranscriptToLastPatchWindow(wxString &transcript) const;
 
