@@ -25,7 +25,7 @@ RUN apt-get update && apt-get install -y \
   libwebkit2gtk-4.0-dev \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
   libsecret-1-dev nlohmann-json3-dev \
-  patchelf file \
+  patchelf file gettext \
   xvfb xauth \
   && rm -rf /var/lib/apt/lists/*
 

@@ -42,7 +42,7 @@ ARDUINO_CLI_SRC ?= /opt/arduino-cli/bin/arduino-cli
 APPIMAGETOOL    ?= appimagetool
 
 # Output filename
-APPIMAGE_OUT    := $(APP_NAME)-Linux-$(ARCH)-$(AE_VERSION).AppImage
+APPIMAGE_OUT    := $(APP_NAME)-$(AE_VERSION)-$(ARCH).AppImage
 
 # ---- Clang/LLVM bundling (libclang + resource headers) ----
 LLVM_CONFIG   ?= llvm-config
@@ -56,7 +56,7 @@ APPDIR_LIB     := $(APPDIR_USR)/lib
 BUNDLED_CLANG_DIR := $(APPDIR_LIB)/arduinoeditor-clang
 BUNDLED_CLANG_RES := $(BUNDLED_CLANG_DIR)/resource
 
-.PHONY: all build locales appdir appimage clean clean_appimage
+.PHONY: all build locales appdir bundle_runtime bundle_arduino_cli appimage clean clean_appimage
 
 all: appimage
 
@@ -65,11 +65,10 @@ build:
 	$(MAKE) -f $(BASE_MAKEFILE) all
 
 locales:
-	@echo "==> Building locales with $(BASE_MAKEFILE)"
 	$(MAKE) -f $(BASE_MAKEFILE) locales
 
 # Prepare AppDir
-appdir: build locales
+appdir: build
 	@echo "==> Preparing AppDir: $(APPDIR)"
 	rm -rf "$(APPDIR)"
 	mkdir -p "$(APPDIR_BIN)"
@@ -88,7 +87,6 @@ appdir: build locales
 	'#!/bin/sh' \
 	'HERE="$$(dirname "$$(readlink -f "$$0")")"' \
 	'export PATH="$$HERE/usr/bin:$$PATH"' \
-	'export LD_LIBRARY_PATH="$$HERE/usr/lib/arduinoeditor-clang:$$LD_LIBRARY_PATH"' \
 	'exec "$$HERE/usr/bin/$(APP_NAME)" "$$@"' \
 		> "$(APPDIR)/AppRun"
 
@@ -115,41 +113,19 @@ appdir: build locales
 	fi
 
 
-.PHONY: bundle_clang
-
-bundle_clang:
-	@echo "==> Bundling libclang + resources"
-	@if [ -z "$(LLVM_LIBDIR)" ]; then \
-	  echo "ERROR: llvm-config not found or LLVM_LIBDIR empty"; exit 1; \
-	fi
-	@if [ -z "$(CLANG_RES_DIR)" ]; then \
-	  echo "ERROR: clang not found or CLANG_RES_DIR empty"; exit 1; \
-	fi
-	mkdir -p "$(BUNDLED_CLANG_DIR)"
+# Bundle the versioned runtime libraries that the Linux linker actually resolves.
+# GTK and the desktop graphics stack are supplied by the target system.
+bundle_runtime: appdir
+	@test -n "$(LLVM_PREFIX)" && test -d "$(LLVM_LIBDIR)" && test -d "$(CLANG_RES_DIR)/include" || { \
+	  echo "ERROR: LLVM libraries or Clang resource headers not found."; exit 1; \
+	}
 	mkdir -p "$(BUNDLED_CLANG_RES)"
-
-  # Clang format
-	cp $(LLVM_PREFIX)/bin/clang-format $(APPDIR_BIN)
-
-	# Copy libclang
-	@if [ -f "$(LLVM_LIBDIR)/libclang.so" ]; then \
-	  cp -av "$(LLVM_LIBDIR)/libclang.so"* "$(BUNDLED_CLANG_DIR)/"; \
-	else \
-	  echo "ERROR: libclang.so not found in $(LLVM_LIBDIR)"; exit 1; \
-	fi
-
-	# Copy LLVM shared libs if present (common on distros)
-	@if ls "$(LLVM_LIBDIR)/libLLVM"*.so* >/dev/null 2>&1; then \
-	  cp -av "$(LLVM_LIBDIR)/libLLVM"*.so* "$(BUNDLED_CLANG_DIR)/"; \
-	fi
-
-	# Copy Clang resource headers (builtin headers)
+	cp "$(LLVM_PREFIX)/bin/clang-format" "$(APPDIR_BIN)/"
 	cp -a "$(CLANG_RES_DIR)/include" "$(BUNDLED_CLANG_RES)/"
+	bash ../scripts/bundle-appimage-libs.sh "$(APPDIR_LIB)" "$(LLVM_LIBDIR)" \
+	  "$(APPDIR_BIN)/$(APP_NAME)" "$(APPDIR_BIN)/clang-format"
 
-	# Print what we bundled
-	@ls -lah "$(BUNDLED_CLANG_DIR)" || true
-
-bundle_arduino_cli:
+bundle_arduino_cli: appdir
 	# Bundle arduino-cli
 	if [ -x "$(ARDUINO_CLI_SRC)" ]; then \
 	  cp -av "$(ARDUINO_CLI_SRC)" "$(APPDIR_USR)/bin/arduino-cli"; \
@@ -159,7 +135,7 @@ bundle_arduino_cli:
 
 
 # Build AppImage
-appimage: appdir bundle_clang bundle_arduino_cli
+appimage: bundle_runtime bundle_arduino_cli
 	@command -v "$(APPIMAGETOOL)" >/dev/null 2>&1 || { \
 	  echo "ERROR: '$(APPIMAGETOOL)' not found in PATH."; \
 	  echo "       Install it (e.g. appimagetool from AppImageKit) and retry."; \
@@ -173,5 +149,5 @@ clean: clean_appimage
 	$(MAKE) -f $(BASE_MAKEFILE) clean
 
 clean_appimage:
-	rm -rf "$(APPDIR)" "$(BUILD_DIR)/$(APPIMAGE_OUT)"
+	rm -rf "$(APPDIR)" "$(APPIMAGE_OUT)"
 

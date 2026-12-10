@@ -112,7 +112,7 @@ ARTIFACT_NAMES=(
     "ArduinoEditor-$VERSION-macos.pkg"
     "ArduinoEditorSetup-x86_64-$VERSION.exe"
     "ArduinoEditor-Windows-x86_64-$VERSION.zip"
-    "ArduinoEditor-Linux-x86_64-$VERSION.AppImage"
+    "ArduinoEditor-$VERSION-x86_64.AppImage"
     "ArduinoEditor-rpi-aarch64-$VERSION.AppImage"
     "arduino-editor_rpi_arm64_$VERSION.deb"
 )

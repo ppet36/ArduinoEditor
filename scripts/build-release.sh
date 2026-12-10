@@ -138,7 +138,7 @@ CLEAN_LOCALIZATION=1
 MAC_PKG="$BUILD_DIR/ArduinoEditor-$VERSION-macos.pkg"
 WIN_EXE="$BUILD_DIR/ArduinoEditorSetup-x86_64-$VERSION.exe"
 WIN_ZIP="$BUILD_DIR/ArduinoEditor-Windows-x86_64-$VERSION.zip"
-LINUX_APPIMAGE="$BUILD_DIR/ArduinoEditor-Linux-x86_64-$VERSION.AppImage"
+LINUX_APPIMAGE="$BUILD_DIR/ArduinoEditor-$VERSION-x86_64.AppImage"
 RPI_APPIMAGE="$BUILD_DIR/ArduinoEditor-rpi-aarch64-$VERSION.AppImage"
 RPI_DEB="$BUILD_DIR/arduino-editor_rpi_arm64_$VERSION.deb"
 

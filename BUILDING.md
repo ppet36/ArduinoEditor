@@ -176,6 +176,13 @@ Notes:
 * This workflow is commonly run on macOS using a lightweight Linux VM runtime such as **Colima**.
   (The build itself happens inside the Linux container.)
 
+The output is `build/ArduinoEditor-<version>-x86_64.AppImage`. Before publishing,
+try it on a clean x86_64 desktop such as Debian 13 without LLVM or the Ubuntu
+JPEG compatibility package. Run the AppImage with `--appimage-extract-and-run`
+if FUSE is unavailable. Check that the editor opens, code completion works,
+and clang-format runs. The build container has extra libraries installed and
+can hide dependencies that are missing on the target system.
+
 ### Packaging target
 
 From `build/`:
