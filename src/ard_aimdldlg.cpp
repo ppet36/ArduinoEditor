@@ -43,6 +43,8 @@ static nlohmann::json AiModelToJson(const AiModelSettings &m) {
   j["id"] = std::string(m.id.utf8_str());
   j["name"] = std::string(m.name.utf8_str());
   j["providerType"] = (int)m.providerType;
+  j["nativeTools"] = m.nativeTools;
+  j["httpFormat"] = static_cast<int>(m.httpFormat);
   j["endpointUrl"] = std::string(m.endpointUrl.utf8_str());
   j["cliPath"] = std::string(m.cliPath.utf8_str());
   j["cliArgs"] = std::string(m.cliArgs.utf8_str());
@@ -97,13 +99,29 @@ void ArduinoAiModelDialog::BuildUi() {
   wxArrayString providerChoices;
   providerChoices.Add(_("HTTP API"));
   providerChoices.Add(_("CLI process"));
+  providerChoices.Add(_("Codex app-server"));
   m_providerChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, providerChoices);
-  m_providerChoice->SetSelection(m_model.providerType == AiProviderType::CliProcess ? 1 : 0);
+  m_providerChoice->SetSelection(static_cast<int>(m_model.providerType));
   grid->Add(m_providerChoice, 1, wxEXPAND);
+
+  grid->Add(new wxStaticText(this, wxID_ANY, _("HTTP format:")), 0, wxALIGN_CENTER_VERTICAL);
+  wxArrayString httpFormats;
+  httpFormats.Add(_("Legacy HTTP (detect from URL)"));
+  httpFormats.Add(_("Responses"));
+  httpFormats.Add(_("Chat Completions"));
+  m_httpFormatChoice = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, httpFormats);
+  m_httpFormatChoice->SetSelection(static_cast<int>(m_model.httpFormat));
+  grid->Add(m_httpFormatChoice, 1, wxEXPAND);
 
   grid->Add(new wxStaticText(this, wxID_ANY, _("Endpoint URL:")), 0, wxALIGN_CENTER_VERTICAL);
   m_endpointCtrl = new wxTextCtrl(this, wxID_ANY, m_model.endpointUrl);
   grid->Add(m_endpointCtrl, 1, wxEXPAND);
+  m_httpFormatChoice->Bind(wxEVT_CHOICE, [this](wxCommandEvent &) {
+    if (m_httpFormatChoice->GetSelection() == static_cast<int>(AiHttpFormat::Responses) &&
+        TrimCopy(m_endpointCtrl->GetValue()).IsEmpty())
+      m_endpointCtrl->ChangeValue(wxT("https://api.openai.com/v1/responses"));
+    UpdateProviderUi();
+  });
 
   grid->Add(new wxStaticText(this, wxID_ANY, _("CLI path:")), 0, wxALIGN_CENTER_VERTICAL);
   m_cliPathCtrl = new wxTextCtrl(this, wxID_ANY, m_model.cliPath);
@@ -130,6 +148,10 @@ void ArduinoAiModelDialog::BuildUi() {
   mainSizer->Add(grid, 0, wxALL | wxEXPAND, 10);
 
   // --- Flags ---
+  m_nativeTools = new wxCheckBox(this, wxID_ANY, _("Use native tools in HTTP chat (Responses or Chat Completions)"));
+  m_nativeTools->SetValue(m_model.nativeTools);
+  mainSizer->Add(m_nativeTools, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, 10);
+
   m_forceQueryRange = new wxCheckBox(this, wxID_ANY, _("Force file_range policy (AI must inspect files before PATCH)"));
   m_forceQueryRange->SetValue(m_model.forceModelQueryRange);
   mainSizer->Add(m_forceQueryRange, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, 10);
@@ -226,16 +248,18 @@ void ArduinoAiModelDialog::BuildUi() {
 }
 
 void ArduinoAiModelDialog::UpdateProviderUi() {
-  const bool isCli = m_providerChoice && m_providerChoice->GetSelection() == 1;
+  const bool isCli = m_providerChoice->GetSelection() > 0;
 
+  m_httpFormatChoice->Enable(!isCli);
+  m_nativeTools->Enable(!isCli && m_httpFormatChoice->GetSelection() > 0);
   if (m_endpointCtrl)
     m_endpointCtrl->Enable(!isCli);
   if (m_cliPathCtrl)
     m_cliPathCtrl->Enable(isCli);
   if (m_cliArgsCtrl)
-    m_cliArgsCtrl->Enable(isCli);
+    m_cliArgsCtrl->Enable(m_providerChoice->GetSelection() == static_cast<int>(AiProviderType::CliProcess));
   if (m_modelCtrl)
-    m_modelCtrl->Enable(!isCli);
+    m_modelCtrl->Enable(!isCli || m_providerChoice->GetSelection() == static_cast<int>(AiProviderType::CodexAppServer));
   if (m_maxIterCtrl)
     m_maxIterCtrl->Enable(!isCli);
   if (m_forceQueryRange)
@@ -265,7 +289,7 @@ int ArduinoAiModelDialog::ModalMsgDialog(const wxString &message, const wxString
 }
 
 void ArduinoAiModelDialog::UpdateAuthUi() {
-  const bool isCli = m_providerChoice && m_providerChoice->GetSelection() == 1;
+  const bool isCli = m_providerChoice->GetSelection() > 0;
   bool on = m_hasAuth && m_hasAuth->GetValue();
   if (m_keyCtrl)
     m_keyCtrl->Enable(!isCli && on);
@@ -312,9 +336,9 @@ void ArduinoAiModelDialog::OnExport() {
   AiModelSettings tmp = m_model;
 
   tmp.name = TrimCopy(m_nameCtrl->GetValue());
-  tmp.providerType = (m_providerChoice && m_providerChoice->GetSelection() == 1)
-                         ? AiProviderType::CliProcess
-                         : AiProviderType::HttpApi;
+  tmp.providerType = static_cast<AiProviderType>(m_providerChoice->GetSelection());
+  tmp.nativeTools = m_nativeTools->GetValue();
+  tmp.httpFormat = ParseAiHttpFormat(m_httpFormatChoice->GetSelection());
   tmp.endpointUrl = TrimCopy(m_endpointCtrl->GetValue());
   tmp.cliPath = TrimCopy(m_cliPathCtrl->GetValue());
   tmp.cliArgs = TrimCopy(m_cliArgsCtrl->GetValue());
@@ -349,7 +373,7 @@ void ArduinoAiModelDialog::OnTest() {
 
   // Validate extra JSON first (it is sent as-is to the endpoint).
   wxString json = m_extraJsonStc ? TrimCopy(m_extraJsonStc->GetText()) : wxString();
-  const bool isCli = m_providerChoice && m_providerChoice->GetSelection() == 1;
+  const bool isCli = m_providerChoice->GetSelection() > 0;
   wxString jsonErr;
   if (!isCli && !AiClient::CheckExtraRequestJson(json, &jsonErr)) {
     m_testInProgress.store(false);
@@ -362,7 +386,9 @@ void ArduinoAiModelDialog::OnTest() {
 
   settings.id = m_model.id;
   settings.enabled = true;
-  settings.providerType = isCli ? AiProviderType::CliProcess : AiProviderType::HttpApi;
+  settings.providerType = static_cast<AiProviderType>(m_providerChoice->GetSelection());
+  settings.nativeTools = m_nativeTools->GetValue();
+  settings.httpFormat = ParseAiHttpFormat(m_httpFormatChoice->GetSelection());
   settings.endpointUrl = TrimCopy(m_endpointCtrl->GetValue());
   settings.cliPath = TrimCopy(m_cliPathCtrl->GetValue());
   settings.cliArgs = TrimCopy(m_cliArgsCtrl->GetValue());
@@ -475,7 +501,7 @@ void ArduinoAiModelDialog::OnDelete() {
 void ArduinoAiModelDialog::OnOk() {
   // validate JSON
   wxString json = m_extraJsonStc ? TrimCopy(m_extraJsonStc->GetText()) : wxString();
-  const bool isCli = m_providerChoice && m_providerChoice->GetSelection() == 1;
+  const bool isCli = m_providerChoice->GetSelection() > 0;
   wxString err;
   if (!isCli && !AiClient::CheckExtraRequestJson(json, &err)) {
     ModalMsgDialog(err, _("Invalid JSON"));
@@ -502,7 +528,9 @@ void ArduinoAiModelDialog::OnOk() {
 
   // write back
   m_model.name = name;
-  m_model.providerType = isCli ? AiProviderType::CliProcess : AiProviderType::HttpApi;
+  m_model.providerType = static_cast<AiProviderType>(m_providerChoice->GetSelection());
+  m_model.nativeTools = m_nativeTools->GetValue();
+  m_model.httpFormat = ParseAiHttpFormat(m_httpFormatChoice->GetSelection());
   m_model.endpointUrl = endpoint;
   m_model.cliPath = cliPath;
   m_model.cliArgs = cliArgs;

@@ -399,6 +399,8 @@ public:
 
   // Editors manipulation
   void ActivateEditor(ArduinoEditor *editor, int line, int column);
+  bool PrepareSketchForAiWrite();
+  void PollSketchChanges();
   ArduinoEditor *FindEditorWithFile(const std::string &filename, bool allowCreate = true);
   ArduinoEditor *CreateEditorForFile(const std::string &filename, int lineToGo, int columnToGo);
   void HandleGoToLocation(const JumpTarget &tgt);

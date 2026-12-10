@@ -20,6 +20,9 @@
 
 #include "ard_setdlg.hpp"
 #include <wx/string.h>
+#include <future>
+#include <memory>
+#include <nlohmann/json_fwd.hpp>
 
 class AiClient {
 public:
@@ -37,6 +40,13 @@ public:
   bool SimpleChatAsync(const wxString &systemPrompt,
                        const wxString &userPrompt,
                        wxEvtHandler *handler) const;
+
+  struct HttpResult {
+    wxString body;
+    wxString error;
+  };
+  std::future<HttpResult> RequestToolTurn(const nlohmann::json &request,
+                                          std::shared_ptr<std::atomic_bool> canceled) const;
 
   // Validates that s is empty OR valid JSON object.
   // If errorOut != nullptr, fills it with a human readable error.
@@ -57,7 +67,8 @@ private:
 
   bool DoHttpPost(const wxString &bodyJson,
                   wxString &responseOut,
-                  wxString *errorOut = nullptr) const;
+                  wxString *errorOut = nullptr,
+                  std::atomic_bool *canceled = nullptr) const;
 
   bool ExtractAssistantText(const wxString &responseJson,
                             wxString &assistantText,

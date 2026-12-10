@@ -25,6 +25,7 @@
 #include "ard_cliinst.hpp"
 #include "ard_cliparse.hpp"
 #include "ard_ev.hpp"
+#include "ard_diff.hpp"
 #include "ard_filestree.hpp"
 #include "ard_finsymdlg.hpp"
 #include "ard_initbrdsel.hpp"
@@ -1272,6 +1273,26 @@ void ArduinoEditorFrame::OnSave(wxCommandEvent &WXUNUSED(event)) {
       ModalMsgDialog(_("Save error!"));
     }
   }
+}
+
+void ArduinoEditorFrame::PollSketchChanges() {
+  if (m_fileChangeMonitor)
+    m_fileChangeMonitor->PollChanges();
+}
+
+bool ArduinoEditorFrame::PrepareSketchForAiWrite() {
+  const auto editors = GetAllEditors(true);
+  if (std::none_of(editors.begin(), editors.end(),
+                   [](ArduinoEditor *editor) { return editor->IsModified(); }))
+    return true;
+  if (wxMessageBox(_("Save the sketch before allowing Codex to write to disk?"),
+                   _("Codex app-server"), wxOK | wxCANCEL | wxICON_QUESTION, this) != wxOK)
+    return false;
+  for (auto *editor : editors) {
+    if (editor->IsModified() && !editor->Save())
+      return false;
+  }
+  return true;
 }
 
 bool ArduinoEditorFrame::SaveAll() {
@@ -4526,6 +4547,7 @@ void ArduinoEditorFrame::HandleMonitoredFileChange(const std::string &path, File
         }
       }
     } else {
+      editor->MarkDiskConflict();
       SyncWatchedFile(path);
     }
     return;
@@ -4539,21 +4561,32 @@ void ArduinoEditorFrame::HandleMonitoredFileChange(const std::string &path, File
     return;
   }
 
-  wxMessageDialog dlg(
-      this,
-      _("The file was modified outside of Arduino Editor.\nDo you want to reload it from disk?"),
-      _("File changed"),
-      wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION);
-  dlg.SetYesNoLabels(_("Reload"), _("Keep editor version"));
+  std::string diskText;
+  if (!LoadFileToString(path, diskText)) {
+    editor->MarkDiskConflict();
+    SyncWatchedFile(path);
+    return;
+  }
+  ArduinoDiffDialog compare(this, {{path, editor->GetText()}}, {{path, diskText}},
+                            arduinoCli, config, _("The file changed on disk while the editor had unsaved changes."));
+  compare.SetTitle(_("Compare editor with disk"));
+  compare.FindWindow(wxID_OK)->SetLabel(_("Reload from disk"));
+  compare.FindWindow(wxID_CANCEL)->SetLabel(_("Keep editor version"));
+  const bool reload = compare.ShowModal() == wxID_OK;
+  editor = FindEditorWithFile(path, /*allowCreate=*/false);
+  if (!editor)
+    return;
 
-  if (dlg.ShowModal() == wxID_YES) {
-    if (editor->ReloadFromDisk()) {
+  if (reload) {
+    std::string latest;
+    if (LoadFileToString(path, latest) && latest == diskText && editor->ReloadFromDisk()) {
       ResolveLibrariesOrDiagnostics();
       UpdateStatus(_("File reloaded from disk."));
+      return;
     }
-  } else {
-    SyncWatchedFile(path);
   }
+  editor->MarkDiskConflict();
+  SyncWatchedFile(path);
 }
 
 void ArduinoEditorFrame::HandleMonitoredDirectoryChange(const std::string &path, FileChangeKind) {

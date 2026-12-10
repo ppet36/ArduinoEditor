@@ -40,6 +40,7 @@ public:
   void WatchDirectory(const std::string &path, bool recursive = true);
   void Unwatch(const std::string &path);
   void Clear();
+  void PollChanges();
   void SyncPath(const std::string &path);
 
 private:

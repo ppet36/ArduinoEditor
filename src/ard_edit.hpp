@@ -244,9 +244,13 @@ public:
   void AddDiagnosticUnderline(unsigned line, unsigned column, bool isError);
 
   bool Save();
+  void MarkDiskConflict() { m_diskConflict = true; }
   bool IsModified();
 
   // Autocomplete
   bool IsAutoCompActive();
   void CancelCallTip();
+
+private:
+  bool m_diskConflict = false;
 };

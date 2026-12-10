@@ -28,6 +28,13 @@
 
 #include <algorithm>
 #include <nlohmann/json.hpp>
+#include <filesystem>
+#include <climits>
+#include <map>
+#include <wx/socket.h>
+#include <wx/process.h>
+#include <wx/stream.h>
+#include <sstream>
 #include <random>
 #include <thread>
 #include <wx/arrstr.h>
@@ -965,9 +972,127 @@ wxString AiChatUiItem::GetTokenInfo() const {
 }
 
 // -------------------------------------------------------------------------------
+using SketchDiskState = std::map<std::string,
+    std::pair<std::filesystem::file_time_type, uintmax_t>>;
+
+static SketchDiskState CaptureSketchDiskState(const std::string &root) {
+  namespace fs = std::filesystem;
+  SketchDiskState files;
+  if (root.empty())
+    return files;
+  std::error_code error;
+  const auto base = fs::u8path(root);
+  fs::recursive_directory_iterator it(base, fs::directory_options::skip_permission_denied, error);
+  const fs::recursive_directory_iterator end;
+  for (; !error && it != end; it.increment(error)) {
+    const auto name = it->path().filename().u8string();
+    std::error_code itemError;
+    if (it->is_symlink(itemError) || (!name.empty() && name.front() == '.')) {
+      it.disable_recursion_pending();
+      continue;
+    }
+    if (!it->is_regular_file(itemError))
+      continue;
+    const auto time = it->last_write_time(itemError);
+    if (itemError)
+      continue;
+    const auto size = it->file_size(itemError);
+    if (!itemError)
+      files.emplace(it->path().lexically_relative(base).u8string(), std::make_pair(time, size));
+  }
+  return files;
+}
+
+static wxString DescribeSketchChanges(const SketchDiskState &before, const SketchDiskState &after) {
+  wxString summary;
+  size_t count = 0;
+  auto append = [&](const wxString &action, const std::string &file) {
+    if (++count <= 20) {
+      auto name = wxString::FromUTF8(file);
+      name.Replace(wxT("\n"), wxT(" "));
+      name.Replace(wxT("`"), wxT("'"));
+      summary << wxT("\n- ") << action << wxT(" `") << name << wxT("`");
+    }
+  };
+  for (const auto &entry : after) {
+    const auto previous = before.find(entry.first);
+    if (previous == before.end())
+      append(_("Created"), entry.first);
+    else if (previous->second != entry.second)
+      append(_("Changed"), entry.first);
+  }
+  for (const auto &entry : before) {
+    if (!after.count(entry.first))
+      append(_("Deleted"), entry.first);
+  }
+  if (count > 20)
+    summary << wxString::Format(_("\n- %zu more files"), count - 20);
+  return summary;
+}
+
+struct ArduinoAiActions::CodexSession {
+  enum class Stage { Idle, Initialize, Thread, Turn, Running };
+  Stage stage = Stage::Idle;
+  std::unique_ptr<wxProcess> process;
+  long pid = 0;
+  bool exited = false;
+  bool interrupted = false;
+  bool persistent = false;
+  std::string root, profile, executable, model, sessionId, threadId, turnId;
+  std::string incoming, input;
+  wxString reply;
+  SketchDiskState before;
+  std::chrono::steady_clock::time_point deadline;
+
+  void Send(const json &message) {
+    const auto line = message.dump() + "\n";
+    auto *stream = process->GetOutputStream();
+    if (!stream || stream->Write(line.data(), line.size()).LastWrite() != line.size())
+      throw std::runtime_error("Codex app-server input pipe closed");
+  }
+
+  void Request(int id, const char *method, const json &params) {
+    Send({{"id", id}, {"method", method}, {"params", params}});
+  }
+};
+
+struct ArduinoAiActions::LocalMcp {
+  struct SocketDeleter {
+    void operator()(wxSocketBase *socket) const { socket->Destroy(); }
+  };
+  using Socket = std::unique_ptr<wxSocketBase, SocketDeleter>;
+  std::unique_ptr<wxSocketServer, SocketDeleter> listener;
+  Socket peer;
+  std::string root, host, token, input, output;
+  std::chrono::steady_clock::time_point deadline;
+};
+
+struct ArduinoAiActions::HttpToolTurn {
+  bool responses = false;
+  AiSettings settings;
+  std::string root;
+  int remaining = 0;
+  json request;
+  std::future<AiClient::HttpResult> pending;
+  std::shared_ptr<std::atomic_bool> canceled = std::make_shared<std::atomic_bool>(false);
+  ~HttpToolTurn() { canceled->store(true); }
+};
+
 ArduinoAiActions::ArduinoAiActions(ArduinoEditor *editor)
     : m_currentAction(Action::None), m_editor(editor), m_docCommentTargetLine(-1) {
 
+  m_codexTimer.SetOwner(this);
+  Bind(wxEVT_TIMER, &ArduinoAiActions::PollCodex, this, m_codexTimer.GetId());
+  Bind(wxEVT_END_PROCESS, [this](wxProcessEvent &event) {
+    if (m_codex && event.GetPid() == m_codex->pid)
+      m_codex->exited = true;
+    else
+      event.Skip();
+  });
+  m_mcpTimer.SetOwner(this);
+  Bind(wxEVT_TIMER, &ArduinoAiActions::PollLocalMcp, this, m_mcpTimer.GetId());
+  m_httpToolTimer.SetOwner(this);
+  Bind(wxEVT_TIMER, &ArduinoAiActions::PollHttpToolTurn, this, m_httpToolTimer.GetId());
   // events
   Bind(wxEVT_AI_SIMPLE_CHAT_SUCCESS, &ArduinoAiActions::OnAiSimpleChatSuccess, this);
   Bind(wxEVT_AI_SIMPLE_CHAT_ERROR, &ArduinoAiActions::OnAiSimpleChatError, this);
@@ -976,6 +1101,7 @@ ArduinoAiActions::ArduinoAiActions(ArduinoEditor *editor)
 }
 
 ArduinoAiActions::~ArduinoAiActions() {
+  StopCodex();
   if (m_client) {
     delete m_client;
     m_client = nullptr;
@@ -990,6 +1116,9 @@ AiClient *ArduinoAiActions::GetClient() {
   st.cliWorkingDir = wxString::FromUTF8(GetSketchRoot());
   wxString cacheKey;
   cacheKey << (int)st.providerType << wxT("|")
+           << static_cast<int>(st.httpFormat) << wxT("|")
+           << st.nativeTools << wxT("|")
+           << st.requestTimeout << wxT("|")
            << st.id << wxT("|")
            << st.endpointUrl << wxT("|")
            << st.cliPath << wxT("|")
@@ -1013,6 +1142,13 @@ AiClient *ArduinoAiActions::GetClient() {
 }
 
 void ArduinoAiActions::SetCurrentEditor(ArduinoEditor *editor) {
+  if (!editor && m_editor) {
+    if (m_currentAction == Action::InteractiveChat && (m_httpToolTurn || m_codex))
+      StopCurrentAction();
+    StopCodex();
+    m_mcpTimer.Stop();
+    m_localMcp.reset();
+  }
   m_editor = editor;
 }
 
@@ -1065,7 +1201,10 @@ bool ArduinoAiActions::StartAction(Action action) {
 }
 
 void ArduinoAiActions::StopCurrentAction() {
-  m_editor->GetOwnerFrame()->StopProcess(ID_PROCESS_AI_OPERATION);
+  m_httpToolTimer.Stop();
+  m_httpToolTurn.reset();
+  if (m_editor)
+    m_editor->GetOwnerFrame()->StopProcess(ID_PROCESS_AI_OPERATION);
   m_currentAction = Action::None;
 }
 
@@ -1900,7 +2039,7 @@ wxString ArduinoAiActions::GenerateSessionTitleIfRequested(const wxString &userT
   heuristicTitle.Trim(true).Trim(false);
 
   // ---- AI summarization (async) ----
-  if (st.summarizeChatSessionMode != aiModelSumarization) {
+  if (st.summarizeChatSessionMode != aiModelSumarization || st.UsesCodexAppServer()) {
     return heuristicTitle;
   }
 
@@ -2007,6 +2146,11 @@ bool ArduinoAiActions::StartInteractiveChat(const wxString &userText, wxEvtHandl
     return false;
   }
 
+  if (GetSettings().UsesCodexAppServer() && !m_editor->GetOwnerFrame()->PrepareSketchForAiWrite()) {
+    StopCurrentAction();
+    return false;
+  }
+
   wxStyledTextCtrl *stc = GetStc();
   if (!stc) {
     StopCurrentAction();
@@ -2099,6 +2243,11 @@ bool ArduinoAiActions::StartInteractiveChat(const wxString &userText, wxEvtHandl
 
   AppendChatEvent("user", userText);
 
+  if (GetSettings().UsesCodexAppServer()) {
+    StartCodexTurn(userText, BuildStablePromptHeader(false) + ephemeralPrompt);
+    return true;
+  }
+
   if (m_editor->m_aiSettings.UsesCliProvider()) {
     wxString promptForCli;
     promptForCli << wxT("You are working directly inside the current Arduino sketch workspace.\n");
@@ -2127,6 +2276,12 @@ bool ArduinoAiActions::StartInteractiveChat(const wxString &userText, wxEvtHandl
           wxOK | wxICON_ERROR);
       return false;
     }
+    return true;
+  }
+
+  const auto settings = GetSettings();
+  if (settings.nativeTools && settings.httpFormat != AiHttpFormat::Legacy) {
+    StartHttpToolTurn(BuildStablePromptHeader(false) + ephemeralPrompt);
     return true;
   }
 
@@ -2307,6 +2462,9 @@ bool ArduinoAiActions::EnsureChatSessionStarted(const wxString &initialPromptFor
 }
 
 void ArduinoAiActions::ResetInteractiveChat() {
+  if (m_currentAction == Action::InteractiveChat && (m_codex || m_httpToolTurn))
+    StopCurrentAction();
+  StopCodex();
   m_chatTranscript.Clear();
   m_solveSession.seen.Reset();
   m_chatActive = false;
@@ -2602,6 +2760,779 @@ void ArduinoAiActions::RestoreInteractiveChatFromTranscript(const wxString &tran
   }
 
   // Optional sanity check: ensure the sessions directory exists, but do not create anything here.
+}
+
+void ArduinoAiActions::StopCodex() {
+  m_codexTimer.Stop();
+  if (!m_codex)
+    return;
+  if (m_codex->process && m_codex->pid && !m_codex->exited) {
+    m_codex->process->CloseOutput();
+    wxProcess::Kill(static_cast<int>(m_codex->pid), wxSIGTERM, wxKILL_CHILDREN);
+  }
+  m_codex.reset();
+}
+
+void ArduinoAiActions::StartCodexTurn(const wxString &userText, const wxString &context) {
+  const auto settings = GetSettings();
+  const auto root = GetSketchRoot();
+  const auto executable = wxToStd(settings.cliPath);
+  const auto model = wxToStd(settings.model);
+  const auto profile = wxToStd(settings.id);
+  try {
+    if (m_codex && (m_codex->exited || m_codex->root != root || m_codex->persistent != settings.storeChatHistory ||
+                    m_codex->profile != profile || m_codex->executable != executable ||
+                    m_codex->model != model || m_codex->sessionId != m_chatSessionId))
+      StopCodex();
+
+    const bool start = !m_codex;
+    if (start) {
+      if (root.empty() || GetLocalMcpConfiguration().IsEmpty())
+        throw std::runtime_error("Open a sketch before starting Codex");
+      m_codex = std::make_unique<CodexSession>();
+      auto &session = *m_codex;
+      session.root = root;
+      session.executable = executable;
+      session.model = model;
+      session.profile = profile;
+      session.sessionId = m_chatSessionId;
+      session.persistent = settings.storeChatHistory;
+      if (session.persistent && !session.sessionId.empty()) {
+        wxFFile history(GetSessionJsonlPath(root, session.sessionId).GetFullPath(), wxT("rb"));
+        wxString content;
+        if (history.IsOpened() && history.ReadAll(&content)) {
+          for (const auto &line : wxSplit(content, '\n', '\0')) {
+            const auto entry = json::parse(wxToStd(line), nullptr, false);
+            if (entry.is_object() && entry.value("t", "") == "codex_thread" &&
+                entry.value("profile", "") == profile)
+              session.threadId = entry.value("threadId", "");
+          }
+        }
+      }
+
+      session.process = std::make_unique<wxProcess>(this);
+      session.process->Redirect();
+      const std::string serverUrl = "http://" + m_localMcp->host + "/mcp";
+      const std::vector<std::string> arguments = {
+          executable, "app-server", "--listen", "stdio://",
+          "-c", "mcp_servers.arduino_editor.url=" + json(serverUrl).dump(),
+          "-c", "mcp_servers.arduino_editor.bearer_token_env_var=\"ARDUINO_EDITOR_MCP_TOKEN\""};
+      wxExecuteEnv environment;
+      environment.cwd = wxString::FromUTF8(root);
+      if (!wxGetEnvMap(&environment.env))
+        throw std::runtime_error("Could not read the environment for Codex");
+      environment.env[wxT("ARDUINO_EDITOR_MCP_TOKEN")] = wxString::FromUTF8(m_localMcp->token);
+#ifdef __WXMSW__
+      std::vector<std::wstring> wide;
+      for (const auto &argument : arguments)
+        wide.push_back(wxString::FromUTF8(argument).ToStdWstring());
+      std::vector<const wchar_t *> argv;
+      for (const auto &argument : wide)
+        argv.push_back(argument.c_str());
+#else
+      std::vector<const char *> argv;
+      for (const auto &argument : arguments)
+        argv.push_back(argument.c_str());
+#endif
+      argv.push_back(nullptr);
+      session.pid = wxExecute(argv.data(), wxEXEC_ASYNC | wxEXEC_MAKE_GROUP_LEADER | wxEXEC_HIDE_CONSOLE,
+                              session.process.get(), &environment);
+      if (!session.pid)
+        throw std::runtime_error("Could not start Codex app-server");
+    }
+
+    auto &session = *m_codex;
+    session.reply.clear();
+    session.before = CaptureSketchDiskState(root);
+    session.turnId.clear();
+    session.interrupted = false;
+    session.input = wxToStd(context + wxT("\n") + userText);
+    if (session.input.size() > 128 * 1024)
+      throw std::runtime_error("Codex input is too large");
+    session.deadline = settings.requestTimeout > 0
+        ? std::chrono::steady_clock::now() + std::chrono::seconds(settings.requestTimeout)
+        : std::chrono::steady_clock::time_point::max();
+    if (start) {
+      session.stage = CodexSession::Stage::Initialize;
+      session.Request(1, "initialize", {{"clientInfo", {{"name", "arduino_editor"},
+                                                        {"title", "Arduino Editor"}, {"version", "1.0"}}}});
+    } else {
+      HandleCodexMessage({{"id", 2}, {"result", {{"thread", {{"id", session.threadId}}}}}});
+    }
+    m_codexTimer.Start(25);
+  } catch (const std::exception &error) {
+    FinishCodexTurn(wxString::FromUTF8(error.what()), false);
+  }
+}
+
+bool ArduinoAiActions::InterruptInteractiveChat() {
+  if (m_httpToolTurn) {
+    wxThreadEvent event(wxEVT_AI_SIMPLE_CHAT_ERROR);
+    event.SetString(_("AI request canceled."));
+    OnAiSimpleChatError(event);
+    return true;
+  }
+  if (!m_codex || m_codex->stage == CodexSession::Stage::Idle)
+    return false;
+  if (m_codex->turnId.empty()) {
+    FinishCodexTurn(_("Codex turn interrupted."), false);
+    return true;
+  }
+  if (!m_codex->interrupted) {
+    try {
+      m_codex->Request(4, "turn/interrupt", {{"threadId", m_codex->threadId}, {"turnId", m_codex->turnId}});
+      m_codex->interrupted = true;
+      m_codex->deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+    } catch (const std::exception &error) {
+      FinishCodexTurn(wxString::FromUTF8(error.what()), false);
+    }
+  }
+  return true;
+}
+
+void ArduinoAiActions::HandleCodexMessage(const json &message) {
+  auto &session = *m_codex;
+  const auto method = message.value("method", std::string());
+  if (!method.empty() && message.contains("id")) {
+    const auto id = message.at("id");
+    if (method == "item/commandExecution/requestApproval" || method == "item/fileChange/requestApproval") {
+      const auto params = message.value("params", json::object());
+      wxString detail = wxString::FromUTF8(params.value("reason", ""));
+      const auto command = params.value("command", json());
+      if (command.is_string())
+        detail << wxT("\n\n") << wxString::FromUTF8(command.get<std::string>());
+      // Stop polling while the modal dialog runs its nested event loop.
+      m_codexTimer.Stop();
+      const auto answer = wxMessageBox(_("Codex requests approval to run outside its normal sandbox.") +
+                                           wxT("\n") + detail.Left(4000),
+                                       _("Codex approval"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING,
+                                       m_editor->GetOwnerFrame());
+      if (!m_codex)
+        return;
+      m_codexTimer.Start(25);
+      m_codex->Send({{"id", id}, {"result", {{"decision", answer == wxYES ? "accept" : "decline"}}}});
+    } else {
+      session.Send({{"id", id}, {"error", {{"code", -32601}, {"message", "Request not supported by Arduino Editor"}}}});
+    }
+    return;
+  }
+  if (method.empty() && message.contains("id")) {
+    const int id = message.at("id").get<int>();
+    if (message.contains("error"))
+      throw std::runtime_error(message.at("error").value("message", "Codex app-server request failed"));
+    const auto &result = message.at("result");
+    if (id == 1 && session.stage == CodexSession::Stage::Initialize) {
+      session.Send({{"method", "initialized"}});
+      json params = {{"cwd", session.root}, {"ephemeral", !session.persistent},
+                     {"sandbox", "workspace-write"}, {"approvalPolicy", "on-request"}};
+      if (!session.model.empty())
+        params["model"] = session.model;
+      session.stage = CodexSession::Stage::Thread;
+      if (session.threadId.empty())
+        session.Request(2, "thread/start", params);
+      else {
+        params.erase("ephemeral");
+        params["threadId"] = session.threadId;
+        session.Request(2, "thread/resume", params);
+      }
+    } else if (id == 2) {
+      const auto threadId = result.at("thread").at("id").get<std::string>();
+      if (session.persistent && !session.sessionId.empty() && session.threadId != threadId)
+        AppendJsonlLine(GetSessionJsonlPath(session.root, session.sessionId),
+                        {{"t", "codex_thread"}, {"profile", session.profile}, {"threadId", threadId}});
+      session.threadId = threadId;
+      session.stage = CodexSession::Stage::Turn;
+      session.Request(3, "turn/start",
+          {{"threadId", session.threadId}, {"cwd", session.root}, {"approvalPolicy", "on-request"},
+           {"input", json::array({{{"type", "text"}, {"text", session.input}}})},
+           {"sandboxPolicy", {{"type", "workspaceWrite"}, {"writableRoots", json::array({session.root})},
+                              {"networkAccess", false}, {"excludeTmpdirEnvVar", true}, {"excludeSlashTmp", true}}}});
+    } else if (id == 3 && session.stage == CodexSession::Stage::Turn) {
+      session.turnId = result.at("turn").at("id").get<std::string>();
+      session.stage = CodexSession::Stage::Running;
+    }
+    return;
+  }
+
+  const auto params = message.value("params", json::object());
+  if (session.stage != CodexSession::Stage::Running || params.value("threadId", "") != session.threadId)
+    return;
+  if (method == "item/agentMessage/delta" && params.value("turnId", "") == session.turnId) {
+    session.reply += wxString::FromUTF8(params.value("delta", ""));
+    wxThreadEvent progress(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
+    progress.SetString(session.reply);
+    progress.SetInt(1);
+    OnAiSimpleChatProgress(progress);
+  } else if (method == "turn/completed") {
+    const auto &turn = params.at("turn");
+    if (turn.value("id", "") != session.turnId)
+      return;
+    if (turn.value("status", "") == "completed")
+      FinishCodexTurn(wxString(), true);
+    else if (turn.value("status", "") == "interrupted")
+      FinishCodexTurn(_("Codex turn interrupted."), true);
+    else {
+      const auto failure = turn.value("error", json::object());
+      FinishCodexTurn(failure.is_object() ? wxString::FromUTF8(failure.value("message", "Codex turn failed"))
+                                         : _("Codex turn failed."), true);
+    }
+  }
+}
+
+void ArduinoAiActions::PollCodex(wxTimerEvent &) {
+  if (!m_codex)
+    return;
+  auto &session = *m_codex;
+  if (!m_editor || session.root != GetSketchRoot()) {
+    FinishCodexTurn(_("The active sketch changed."), false);
+    return;
+  }
+  try {
+    char chunk[4096];
+    auto drain = [&](wxInputStream *stream, std::string *buffer) {
+      for (int i = 0; stream && stream->CanRead() && i < 32; ++i) {
+        stream->Read(chunk, sizeof(chunk));
+        const auto count = stream->LastRead();
+        if (!count)
+          break;
+        if (buffer)
+          buffer->append(chunk, count);
+      }
+    };
+    drain(session.process->GetErrorStream(), nullptr);
+    drain(session.process->GetInputStream(), &session.incoming);
+    if (session.incoming.size() > 4 * 1024 * 1024)
+      throw std::runtime_error("Codex app-server message exceeds size limit");
+    size_t newline;
+    while ((newline = session.incoming.find('\n')) != std::string::npos) {
+      const auto line = session.incoming.substr(0, newline);
+      session.incoming.erase(0, newline + 1);
+      HandleCodexMessage(json::parse(line));
+      if (m_codex.get() != &session)
+        return;
+    }
+    if (session.exited) {
+      if (session.stage == CodexSession::Stage::Idle)
+        StopCodex();
+      else
+        FinishCodexTurn(_("Codex app-server exited during the turn."), false);
+    } else if (session.stage != CodexSession::Stage::Idle && std::chrono::steady_clock::now() >= session.deadline) {
+      FinishCodexTurn(_("Codex app-server timed out."), false);
+    }
+  } catch (const std::exception &error) {
+    FinishCodexTurn(wxString::FromUTF8(error.what()), false);
+  }
+}
+
+void ArduinoAiActions::FinishCodexTurn(const wxString &error, bool keepProcess) {
+  wxString reply, changes;
+  if (m_codex) {
+    reply = m_codex->reply;
+    if (m_editor && m_codex->root == GetSketchRoot() && m_codex->stage != CodexSession::Stage::Idle) {
+      changes = DescribeSketchChanges(m_codex->before, CaptureSketchDiskState(m_codex->root));
+      m_editor->GetOwnerFrame()->PollSketchChanges();
+    }
+    m_codex->stage = CodexSession::Stage::Idle;
+  }
+  if (!keepProcess)
+    StopCodex();
+  if (m_currentAction != Action::InteractiveChat || !m_editor)
+    return;
+  if (!error.IsEmpty()) {
+    wxThreadEvent event(wxEVT_AI_SIMPLE_CHAT_ERROR);
+    event.SetString(error + changes);
+    OnAiSimpleChatError(event);
+    return;
+  }
+  if (reply.IsEmpty())
+    reply = _("Codex completed the turn.");
+  if (!changes.IsEmpty())
+    reply << wxT("\n\n") << _("Sketch changes on disk") << changes;
+  AppendAssistantPlaintextToTranscript(reply);
+  AppendChatEvent("assistant", reply);
+  m_interactiveChatPayload = reply;
+  m_solveSession.finished = true;
+  SendDoneEventToOrigin();
+  StopCurrentAction();
+}
+
+static json EditorTools(bool responses, bool allowPatch = true) {
+  const json stringType = {{"type", "string"}};
+  const json lineType = {{"type", "integer"}, {"minimum", 1}};
+  json tools = json::array();
+  auto add = [&](const char *name, const char *description, const json &properties, const json &required) {
+    json function = {{"name", name}, {"description", description}, {"strict", false},
+                     {"parameters", {{"type", "object"}, {"properties", properties},
+                                     {"required", required}, {"additionalProperties", false}}}};
+    if (responses) {
+      function["type"] = "function";
+      tools.push_back(std::move(function));
+    } else {
+      tools.push_back({{"type", "function"}, {"function", std::move(function)}});
+    }
+  };
+  add("list_sketch_files", "List files available in the active Arduino sketch.", json::object(), json::array());
+  add("read_sketch_lines", "Read inclusive 1-based lines, including unsaved edits.",
+      {{"file", stringType}, {"from_line", lineType}, {"to_line", lineType}},
+      {"file", "from_line", "to_line"});
+  add("search_sketch", "Search for literal text in the sketch.", {{"query", stringType}}, {"query"});
+  add("lookup_symbol", "Look up a symbol in the current translation unit.", {{"symbol", stringType}}, {"symbol"});
+  add("sketch_context", "Get the active file, cursor and board FQBN.", json::object(), json::array());
+  add("sketch_diagnostics", "Get current diagnostics for a sketch file.",
+      {{"file", stringType}}, {"file"});
+  if (allowPatch) {
+    add("propose_patch", "Ask the user to review a replacement in an existing sketch file. "
+        "Copy the expected text exactly from the file, with no line labels. "
+        "The expected text must occur exactly once.",
+        {{"file", stringType}, {"expected", stringType}, {"replacement", stringType}},
+        {"file", "expected", "replacement"});
+  }
+  return tools;
+}
+
+wxString ArduinoAiActions::GetLocalMcpConfiguration() {
+  if (!m_editor || GetSketchRoot().empty())
+    return {};
+  if (!m_localMcp || m_localMcp->root != GetSketchRoot()) {
+    auto server = std::make_unique<LocalMcp>();
+    wxIPV4address address;
+    address.Hostname(wxT("127.0.0.1"));
+    address.Service(0);
+    server->listener.reset(new wxSocketServer(address, wxSOCKET_NOWAIT));
+    if (!server->listener->IsOk() || !server->listener->GetLocal(address))
+      return {};
+    server->root = GetSketchRoot();
+    server->host = "127.0.0.1:" + std::to_string(address.Service());
+    std::random_device random;
+    for (int i = 0; i < 8; ++i)
+      server->token += wxToStd(wxString::Format(wxT("%08x"), static_cast<unsigned>(random())));
+    m_localMcp = std::move(server);
+    m_mcpTimer.Start(25);
+  }
+
+  return wxString::FromUTF8(json{
+      {"url", "http://" + m_localMcp->host + "/mcp"},
+      {"http_headers", {{"Authorization", "Bearer " + m_localMcp->token}}}}.dump(2));
+}
+
+nlohmann::json ArduinoAiActions::DispatchMcp(const json &request) {
+  const auto id = request.value("id", json());
+  const auto method = request.value("method", std::string());
+  auto result = [&](const json &body) {
+    return json{{"jsonrpc", "2.0"}, {"id", id}, {"result", body}};
+  };
+  auto error = [&](int code, const char *message) {
+    return json{{"jsonrpc", "2.0"}, {"id", id}, {"error", {{"code", code}, {"message", message}}}};
+  };
+  if (request.value("jsonrpc", std::string()) != "2.0" || method.empty())
+    return error(-32600, "Invalid Request");
+  if (!request.contains("id"))
+    return nullptr;
+  if (method == "ping")
+    return result(json::object());
+  if (method == "initialize") {
+    const auto requested = request.at("params").value("protocolVersion", std::string());
+    const auto version = requested == "2025-03-26" || requested == "2025-06-18"
+                             ? requested : "2025-11-25";
+    return result({{"protocolVersion", version}, {"capabilities", {{"tools", json::object()}}},
+                   {"serverInfo", {{"name", "arduino-editor"}, {"version", "1.0"}}}});
+  }
+  if (method == "tools/list") {
+    auto tools = EditorTools(true, false);
+    for (auto &tool : tools) {
+      auto schema = tool.at("parameters");
+      tool.erase("parameters");
+      tool.erase("strict");
+      tool.erase("type");
+      tool["inputSchema"] = std::move(schema);
+      tool["annotations"] = {{"readOnlyHint", true}};
+    }
+    return result({{"tools", std::move(tools)}});
+  }
+  if (method == "tools/call") {
+    json output;
+    if (m_currentAction != Action::None && !GetSettings().UsesCliProvider()) {
+      output = {{"error", "The editor is handling another AI action"}};
+    } else {
+      try {
+        const auto params = request.at("params");
+        output = RunEditorReadTool(params.at("name").get<std::string>(),
+                                   params.value("arguments", json::object()));
+      } catch (const std::exception &) {
+        output = {{"error", "Invalid tool arguments"}};
+      }
+    }
+    return result({{"content", json::array({{{"type", "text"}, {"text", output.dump()}}})},
+                   {"isError", output.contains("error")}});
+  }
+  return error(-32601, "Method not found");
+}
+
+void ArduinoAiActions::PollLocalMcp(wxTimerEvent &) {
+  if (!m_editor || !m_localMcp || m_localMcp->root != GetSketchRoot()) {
+    m_mcpTimer.Stop();
+    m_localMcp.reset();
+    return;
+  }
+  auto &server = *m_localMcp;
+  const auto now = std::chrono::steady_clock::now();
+  if (server.peer && now >= server.deadline)
+    server.peer.reset();
+  if (!server.peer) {
+    server.peer.reset(server.listener->Accept(false));
+    if (!server.peer)
+      return;
+    server.peer->SetFlags(wxSOCKET_NOWAIT);
+    server.deadline = now + std::chrono::seconds(3);
+    server.input.clear();
+    server.output.clear();
+  }
+
+  if (server.output.empty()) {
+    char chunk[8192];
+    server.peer->Read(chunk, sizeof(chunk));
+    server.input.append(chunk, server.peer->LastCount());
+    auto respond = [&](const char *status, const std::string &body = {}) {
+      server.output = std::string("HTTP/1.1 ") + status +
+          "\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: " +
+          std::to_string(body.size()) + "\r\n\r\n" + body;
+    };
+    const auto headerEnd = server.input.find("\r\n\r\n");
+    if (server.input.size() > 128 * 1024 || (headerEnd == std::string::npos && server.input.size() > 8192)) {
+      respond("413 Payload Too Large");
+    } else if (headerEnd != std::string::npos) {
+      std::istringstream headers(server.input.substr(0, headerEnd));
+      std::string line;
+      std::getline(headers, line);
+      const auto requestLine = Trim(line);
+      std::unordered_map<std::string, std::string> fields;
+      bool invalid = headerEnd > 8192;
+      while (std::getline(headers, line)) {
+        const auto separator = line.find(':');
+        if (separator == std::string::npos) {
+          invalid = true;
+          break;
+        }
+        auto name = wxToStd(wxString::FromUTF8(line.substr(0, separator)).Lower());
+        if (!fields.emplace(name, Trim(line.substr(separator + 1))).second)
+          invalid = true;
+      }
+      if (invalid || fields.count("transfer-encoding")) {
+        respond("400 Bad Request");
+      } else if (fields["host"] != server.host || fields.count("origin")) {
+        respond("403 Forbidden");
+      } else if (fields["authorization"] != "Bearer " + server.token) {
+        respond("401 Unauthorized");
+      } else if (requestLine == "GET /mcp HTTP/1.1" || requestLine == "DELETE /mcp HTTP/1.1") {
+        respond("405 Method Not Allowed");
+      } else if (requestLine != "POST /mcp HTTP/1.1") {
+        respond("404 Not Found");
+      } else {
+        const auto &length = fields["content-length"];
+        if (length.empty() || length.size() > 6 || length.find_first_not_of("0123456789") != std::string::npos) {
+          respond("400 Bad Request");
+        } else {
+          const auto size = static_cast<size_t>(std::stoul(length));
+          if (size > 120 * 1024) {
+            respond("413 Payload Too Large");
+          } else if (server.input.size() >= headerEnd + 4 + size) {
+            try {
+              const auto response = DispatchMcp(json::parse(server.input.substr(headerEnd + 4, size)));
+              if (response.is_null())
+                respond("202 Accepted");
+              else
+                respond("200 OK", response.dump());
+            } catch (const std::exception &) {
+              respond("400 Bad Request",
+                      R"({"jsonrpc":"2.0","id":null,"error":{"code":-32600,"message":"Invalid request"}})");
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (!server.output.empty()) {
+    server.peer->Write(server.output.data(), server.output.size());
+    server.output.erase(0, server.peer->LastCount());
+    if (server.output.empty())
+      server.peer.reset();
+  }
+}
+
+static bool IsSketchPath(const std::string &root, const std::string &file) {
+  namespace fs = std::filesystem;
+  if (root.empty() || file.empty() || file.find('\0') != std::string::npos)
+    return false;
+  std::error_code error;
+  const auto base = fs::canonical(fs::u8path(root), error);
+  if (error)
+    return false;
+  const auto path = fs::weakly_canonical(base / fs::u8path(file), error);
+  if (error)
+    return false;
+  const auto relative = path.lexically_relative(base);
+  return !relative.empty() && relative != "." && *relative.begin() != "..";
+}
+
+nlohmann::json ArduinoAiActions::ReviewHttpPatch(const json &args) {
+  const auto file = args.at("file").get<std::string>();
+  const auto expected = args.at("expected").get<std::string>();
+  const auto replacement = args.at("replacement").get<std::string>();
+  const auto root = GetSketchRoot();
+  if (!IsSketchPath(root, file) || expected.empty() || expected == replacement)
+    return {{"error", "Expected a unique, nonempty replacement target in the sketch"}};
+
+  auto *frame = m_editor->GetOwnerFrame();
+  const auto filename = NormalizeFilename(root, file);
+  std::vector<SketchFileBuffer> before;
+  frame->CollectEditorSources(before);
+  const auto original = std::find_if(before.begin(), before.end(), [&](const auto &buffer) {
+    return NormalizeFilename(root, buffer.filename) == filename;
+  });
+  if (original == before.end())
+    return {{"error", "Sketch file not found"}};
+  const auto position = original->code.find(expected);
+  if (position == std::string::npos || original->code.find(expected, position + 1) != std::string::npos)
+    return {{"error", "Expected text is absent or ambiguous. Read the file again."}};
+
+  auto after = before;
+  after[std::distance(before.begin(), original)].code.replace(position, expected.size(), replacement);
+  ArduinoDiffDialog review(frame, before, after, m_editor->arduinoCli, m_editor->m_config, wxEmptyString);
+  if (review.ShowModal() != wxID_OK)
+    return {{"status", "rejected"}};
+
+  std::vector<SketchFileBuffer> current;
+  frame->CollectEditorSources(current);
+  if (GetSketchRoot() != root || !IsSketchPath(root, file) || FilesDifferent(root, before, current))
+    return {{"error", "Sketch changed during review. Read the file again."}};
+  const auto changed = review.GetChangedBuffersNew();
+  if (changed.empty())
+    return {{"status", "rejected"}};
+  auto *editor = frame->FindEditorWithFile(filename, /*allowCreate=*/true);
+  if (!editor || editor->GetText() != original->code)
+    return {{"error", "Editor buffer changed during review"}};
+  editor->SetText(changed.front().code);
+  RebuildProject();
+  return {{"status", "applied"}};
+}
+
+nlohmann::json ArduinoAiActions::RunEditorReadTool(const std::string &name, const json &args) {
+  if (!args.is_object())
+    return {{"error", "Expected an argument object"}};
+
+  auto *frame = m_editor->GetOwnerFrame();
+  const auto root = GetSketchRoot();
+  m_solveSession.workingFiles.clear();
+  frame->CollectEditorSources(m_solveSession.workingFiles);
+  auto &files = m_solveSession.workingFiles;
+  files.erase(std::remove_if(files.begin(), files.end(), [&](const auto &buffer) {
+    return !IsSketchPath(root, buffer.filename);
+  }), files.end());
+  if (name == "list_sketch_files") {
+    json paths = json::array();
+    for (const auto &buffer : files) {
+      if (paths.size() >= 160)
+        break;
+      paths.push_back(StripFilename(root, buffer.filename));
+    }
+    return {{"files", std::move(paths)}};
+  }
+  if (name == "sketch_context") {
+    int line = 0, column = 0;
+    m_editor->GetCurrentCursor(line, column);
+    return {{"file", wxToStd(GetPromptCurrentFile())}, {"line", line}, {"column", column},
+            {"fqbn", m_editor->arduinoCli ? m_editor->arduinoCli->GetFQBN() : std::string()}};
+  }
+  if (name == "sketch_diagnostics") {
+    const auto file = args.at("file").get<std::string>();
+    if (!IsSketchPath(root, file) || !m_editor->completion)
+      return {{"error", "Diagnostics unavailable"}};
+    json diagnostics = json::array();
+    for (const auto &item : m_editor->completion->GetErrorsFor(NormalizeFilename(root, file))) {
+      if (diagnostics.size() >= 100)
+        break;
+      diagnostics.push_back({{"line", item.line}, {"column", item.column},
+                             {"severity", item.SeverityString()}, {"message", item.message}});
+    }
+    return {{"diagnostics", std::move(diagnostics)}};
+  }
+
+  AiInfoRequest request;
+  if (name == "read_sketch_lines") {
+    request.type = wxT("file_range");
+    const auto file = args.at("file").get<std::string>();
+    if (!IsSketchPath(root, file) || !FindBufferWithFile(file))
+      return {{"error", "Sketch file not found"}};
+    request.file = wxString::FromUTF8(file);
+    const auto &from = args.at("from_line");
+    const auto &to = args.at("to_line");
+    if (!from.is_number_integer() || !to.is_number_integer() ||
+        from < 1 || to < from || to > INT_MAX)
+      return {{"error", "Invalid line range"}};
+    request.fromLine = from.get<int>();
+    request.toLine = to.get<int>();
+    if (request.toLine - request.fromLine >= 250)
+      return {{"error", "Request at most 250 lines per call"}};
+  } else if (name == "search_sketch") {
+    request.type = wxT("search");
+    request.query = wxString::FromUTF8(args.at("query").get<std::string>());
+    if (request.query.IsEmpty())
+      return {{"error", "Query is empty"}};
+  } else if (name == "lookup_symbol") {
+    if (!m_editor->completion)
+      return {{"error", "Symbol index unavailable"}};
+    request.type = wxT("symbol_declaration");
+    request.symbol = wxString::FromUTF8(args.at("symbol").get<std::string>());
+    if (request.symbol.IsEmpty())
+      return {{"error", "Symbol is empty"}};
+  } else {
+    return {{"error", "Unknown editor tool"}};
+  }
+  wxString content = HandleInfoRequest(request);
+  if (content.IsEmpty())
+    return {{"error", "No result for the given arguments"}};
+  const auto start = content.find(wxT("\nCONTENT:\n"));
+  if (start != wxString::npos)
+    content = content.Mid(start + wxString(wxT("\nCONTENT:\n")).length());
+  const auto footer = content.rfind(wxT("*** END INFO_RESPONSE"));
+  if (footer != wxString::npos)
+    content.Truncate(footer);
+  return {{"content", wxToStd(content.Left(32000))}, {"truncated", content.size() > 32000}};
+}
+
+void ArduinoAiActions::StartHttpToolTurn(const wxString &context) {
+  m_httpToolTurn = std::make_unique<HttpToolTurn>();
+  auto &turn = *m_httpToolTurn;
+  turn.settings = GetSettings();
+  turn.root = GetSketchRoot();
+  turn.responses = turn.settings.httpFormat == AiHttpFormat::Responses;
+  turn.remaining = std::max(0, turn.settings.maxIterations);
+  const std::string instructions =
+      "You are an Arduino Editor assistant. Use editor tools for project context. "
+      "Use propose_patch when asked to edit an existing file. Give the user a Markdown answer.";
+  const std::string input = wxToStd(context + wxT("\n") + m_chatTranscript);
+  json message = {{"role", "user"}, {"content", input}};
+  turn.request["tools"] = EditorTools(turn.responses);
+  if (turn.responses) {
+    turn.request["instructions"] = instructions;
+    turn.request["input"] = json::array({std::move(message)});
+  } else {
+    turn.request["messages"] = json::array({{{"role", "system"}, {"content", instructions}},
+                                           std::move(message)});
+  }
+  turn.pending = AiClient(turn.settings).RequestToolTurn(turn.request, turn.canceled);
+  m_httpToolTimer.Start(50);
+}
+
+void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
+  if (!m_httpToolTurn ||
+      m_httpToolTurn->pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+    return;
+
+  m_httpToolTimer.Stop();
+  auto &turn = *m_httpToolTurn;
+  wxString reply, error;
+  int inputTokens = -1, outputTokens = -1, totalTokens = -1;
+  try {
+    if (!m_editor || turn.root != GetSketchRoot())
+      throw std::runtime_error("The active sketch changed");
+    auto result = turn.pending.get();
+    error = result.error;
+    if (error.IsEmpty()) {
+      const auto response = json::parse(wxToStd(result.body));
+      const auto usage = response.value("usage", json::object());
+      if (usage.is_object()) {
+        const int in = usage.value(turn.responses ? "input_tokens" : "prompt_tokens", -1);
+        const int out = usage.value(turn.responses ? "output_tokens" : "completion_tokens", -1);
+        m_solveSession.tokenTotals.Add(in, out, usage.value("total_tokens", -1));
+      }
+      json calls = json::array();
+      if (turn.responses) {
+        if (response.at("status") != "completed")
+          throw std::runtime_error("Responses request did not complete");
+        for (const auto &item : response.at("output")) {
+          turn.request["input"].push_back(item);
+          if (item.at("type") == "function_call")
+            calls.push_back(item);
+          if (item.at("type") == "message") {
+            for (const auto &part : item.at("content")) {
+              if (part.at("type") == "output_text")
+                reply += wxString::FromUTF8(part.at("text").get<std::string>());
+              else if (part.at("type") == "refusal")
+                reply += wxString::FromUTF8(part.at("refusal").get<std::string>());
+            }
+          }
+        }
+      } else {
+        const auto &choice = response.at("choices").at(0);
+        const auto &message = choice.at("message");
+        const auto content = message.value("content", json());
+        if (content.is_string())
+          reply = wxString::FromUTF8(content.get<std::string>());
+        if (message.contains("tool_calls") && message.at("tool_calls").is_array())
+          calls = message.at("tool_calls");
+        if (!calls.empty() && choice.value("finish_reason", "tool_calls") != "tool_calls")
+          throw std::runtime_error("Chat Completions did not finish its tool calls");
+        turn.request["messages"].push_back(message);
+      }
+
+      if (!calls.empty()) {
+        if (turn.remaining-- <= 0 || !calls.is_array() || calls.size() > 16)
+          throw std::runtime_error("Editor tool call limit reached");
+        std::set<std::string> ids;
+        for (const auto &call : calls) {
+          const auto id = call.at(turn.responses ? "call_id" : "id").get<std::string>();
+          if (id.empty() || !ids.insert(id).second)
+            throw std::runtime_error("Missing or repeated tool call ID");
+        }
+        for (const auto &call : calls) {
+          const auto &function = turn.responses ? call : call.at("function");
+          json output;
+          try {
+            const auto name = function.at("name").get<std::string>();
+            const auto args = json::parse(function.at("arguments").get<std::string>());
+            output = name == "propose_patch" ? ReviewHttpPatch(args) : RunEditorReadTool(name, args);
+          } catch (const json::exception &) {
+            output = {{"error", "Invalid tool arguments"}};
+          }
+          if (turn.responses) {
+            turn.request["input"].push_back({{"type", "function_call_output"},
+                {"call_id", call.at("call_id")}, {"output", output.dump()}});
+          } else {
+            turn.request["messages"].push_back({{"role", "tool"},
+                {"tool_call_id", call.at("id")}, {"content", output.dump()}});
+          }
+        }
+        turn.pending = AiClient(turn.settings).RequestToolTurn(turn.request, turn.canceled);
+        m_httpToolTimer.Start(50);
+        return;
+      }
+      if (reply.IsEmpty())
+        error = _("AI returned no answer.");
+      const auto &tokens = m_solveSession.tokenTotals;
+      if (tokens.HasAny() && tokens.total <= INT_MAX) {
+        inputTokens = static_cast<int>(tokens.input);
+        outputTokens = static_cast<int>(tokens.output);
+        totalTokens = static_cast<int>(tokens.total);
+      }
+    }
+  } catch (const std::exception &exception) {
+    error = wxString::FromUTF8(exception.what());
+  }
+
+  if (!error.IsEmpty()) {
+    wxThreadEvent event(wxEVT_AI_SIMPLE_CHAT_ERROR);
+    event.SetString(error);
+    OnAiSimpleChatError(event);
+    return;
+  }
+  AppendAssistantPlaintextToTranscript(reply);
+  AppendChatEvent("assistant", reply, inputTokens, outputTokens, totalTokens);
+  m_interactiveChatPayload = reply;
+  m_solveSession.finished = true;
+  SendDoneEventToOrigin();
+  StopCurrentAction();
 }
 
 wxString ArduinoAiActions::HandleInfoRequest(const AiInfoRequest &req) {
@@ -4001,7 +4932,7 @@ bool ArduinoAiActions::ApplyAiModelSolution(const wxString &reply) {
 
 // -------------------------------------------------------------------------------
 std::string ArduinoAiActions::GetSketchRoot() const {
-  if (!m_editor)
+  if (!m_editor || !m_editor->arduinoCli)
     return std::string();
 
   return m_editor->arduinoCli->GetSketchPath();
@@ -4181,6 +5112,7 @@ void ArduinoAiActions::OnAiSimpleChatProgress(wxThreadEvent &event) {
 
   wxThreadEvent evt(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
   evt.SetString(event.GetString());
+  evt.SetInt(event.GetInt());
   wxPostEvent(m_origin, evt);
 }
 

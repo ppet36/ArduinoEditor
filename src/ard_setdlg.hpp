@@ -158,8 +158,26 @@ enum AiSummarizationChatMode {
 
 enum class AiProviderType {
   HttpApi = 0,
-  CliProcess = 1
+  CliProcess = 1,
+  CodexAppServer = 2
 };
+
+enum class AiHttpFormat {
+  Legacy = 0,
+  Responses = 1,
+  ChatCompletions = 2
+};
+
+inline AiHttpFormat ParseAiHttpFormat(long value) {
+  switch (value) {
+  case 1:
+    return AiHttpFormat::Responses;
+  case 2:
+    return AiHttpFormat::ChatCompletions;
+  default:
+    return AiHttpFormat::Legacy;
+  }
+}
 
 struct AiSettings {
   bool enabled = false; // Master switch - enables AI
@@ -170,6 +188,8 @@ struct AiSettings {
   AiProviderType providerType = AiProviderType::HttpApi;
   wxString id;                       // Model id.
   wxString name;                     // User name
+  bool nativeTools = false;
+  AiHttpFormat httpFormat = AiHttpFormat::Legacy;
   wxString endpointUrl;              // e.q. https://api.openai.com/v1/responses
   wxString cliPath;                  // full path to CLI executable
   wxString cliArgs;                  // optional command-line arguments
@@ -186,7 +206,8 @@ struct AiSettings {
 
   void Load(wxConfigBase *cfg);
   void Save(wxConfigBase *cfg) const;
-  bool UsesCliProvider() const { return providerType == AiProviderType::CliProcess; }
+  bool UsesCodexAppServer() const { return providerType == AiProviderType::CodexAppServer; }
+  bool UsesCliProvider() const { return providerType == AiProviderType::CliProcess || UsesCodexAppServer(); }
   bool SupportsInteractiveActions() const { return !UsesCliProvider(); }
 };
 
@@ -194,6 +215,8 @@ struct AiModelSettings {
   wxString id;   // stable identifier (for selection + keychain)
   wxString name; // profile username (displayed in choice)
   AiProviderType providerType = AiProviderType::HttpApi;
+  bool nativeTools = false;
+  AiHttpFormat httpFormat = AiHttpFormat::Legacy;
   wxString endpointUrl; // https://.../v1/responses
   wxString cliPath;     // full path to CLI executable
   wxString cliArgs;     // optional command-line arguments

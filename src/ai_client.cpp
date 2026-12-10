@@ -32,6 +32,8 @@
 #include <string>
 
 #include <nlohmann/json.hpp>
+#include <sstream>
+#include <map>
 
 #include <cstdio>
 #include <curl/curl.h>
@@ -113,9 +115,32 @@ static void MergeExtraNoOverride(json &dst,
   }
 }
 
-static bool IsChatCompletionsEndpoint(const wxString &url) {
-  wxString u = url.Lower();
-  return u.Contains(wxT("/v1/chat/completions"));
+static bool BuildHttpTextRequest(const AiSettings &settings, const wxString &systemPrompt,
+                                 const wxString &userPrompt, wxString &body, wxString *error) {
+  const bool chat = settings.httpFormat == AiHttpFormat::ChatCompletions ||
+                    (settings.httpFormat == AiHttpFormat::Legacy &&
+                     settings.endpointUrl.Lower().Contains(wxT("/v1/chat/completions")));
+  const std::string system = wxToStd(systemPrompt);
+  const std::string user = wxToStd(userPrompt);
+  json request = {{"model", wxToStd(settings.model)}};
+  std::set<std::string> protectedKeys = {"model"};
+  if (chat) {
+    request["messages"] = json::array({{{"role", "system"}, {"content", system}},
+                                       {{"role", "user"}, {"content", user}}});
+    protectedKeys.insert("messages");
+  } else {
+    request["instructions"] = system;
+    request["input"] = user;
+    protectedKeys.insert("instructions");
+    protectedKeys.insert("input");
+  }
+
+  json extra;
+  if (!ParseExtraJsonObject(settings.extraRequestJson, extra, error))
+    return false;
+  MergeExtraNoOverride(request, extra, protectedKeys);
+  body = wxString::FromUTF8(request.dump().c_str());
+  return true;
 }
 
 static wxString BuildCliPrompt(const wxString &systemPrompt, const wxString &userPrompt) {
@@ -769,7 +794,7 @@ bool HttpPostWithCurl(const AiSettings &settings,
                       const wxString &bodyJson,
                       const wxString &apiKey,
                       wxString &responseOut,
-                      wxString *errorOut) {
+                      wxString *errorOut, std::atomic_bool *canceled) {
   responseOut.clear();
 
   EnsureCurlInitialized();
@@ -835,10 +860,19 @@ bool HttpPostWithCurl(const AiSettings &settings,
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
   curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
 
+  if (canceled) {
+    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
+    curl_easy_setopt(curl, CURLOPT_XFERINFODATA, canceled);
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION,
+        +[](void *state, curl_off_t, curl_off_t, curl_off_t, curl_off_t) -> int {
+          return static_cast<std::atomic_bool *>(state)->load() ? 1 : 0;
+        });
+  }
+
   CURLcode res = CURLE_OK;
   long httpCode = 0;
 
-  for (int attempt = 0; attempt < 3; attempt++) {
+  for (int attempt = 0; attempt < (canceled ? 1 : 3); attempt++) {
     responseBody.clear();
     httpCode = 0;
 
@@ -1010,6 +1044,17 @@ bool AiClient::TestConnection(wxString *errorOut) const {
     return false;
   }
 
+  if (m_settings.UsesCodexAppServer()) {
+    CliInvocation invocation;
+    invocation.command = wxString::FromUTF8(ShellQuote(wxToStd(m_settings.cliPath))) +
+                         wxT(" app-server --print-startup-config");
+    std::string output;
+    const bool success = ArduinoCli::ExecuteCommand(wxToStd(BuildCliShellCommand(invocation)), output) == 0;
+    if (!success && errorOut)
+      *errorOut = wxString::FromUTF8(output.substr(0, 4000));
+    return success;
+  }
+
   wxString systemPrompt = wxT("You are a minimal test assistant.");
   wxString userPrompt = wxT("Reply with a short confirmation.");
 
@@ -1038,38 +1083,9 @@ bool AiClient::SimpleChat(const wxString &systemPrompt,
     return ok;
   }
 
-  // Responses API style: instructions + input
-  json j = json::object();
-  j["model"] = std::string(m_settings.model.utf8_str());
-
-  if (IsChatCompletionsEndpoint(m_settings.endpointUrl)) {
-    // chat/completions shape
-    j["messages"] = json::array({json{{"role", "system"}, {"content", std::string(systemPrompt.utf8_str())}},
-                                 json{{"role", "user"}, {"content", std::string(userPrompt.utf8_str())}}});
-  } else {
-    // responses-like shape (OpenAI /v1/responses apod.)
-    j["instructions"] = std::string(systemPrompt.utf8_str());
-    j["input"] = std::string(userPrompt.utf8_str());
-  }
-
-  // Merge extraRequestJson (do not allow overriding core keys)
-  wxString extraErr;
-  json extra;
-  if (!ParseExtraJsonObject(m_settings.extraRequestJson, extra, &extraErr)) {
-    if (errorOut)
-      *errorOut = extraErr;
+  wxString bodyJson;
+  if (!BuildHttpTextRequest(m_settings, systemPrompt, userPrompt, bodyJson, errorOut))
     return false;
-  }
-  std::set<std::string> protectedKeys =
-      IsChatCompletionsEndpoint(m_settings.endpointUrl)
-          ? std::set<std::string>{"model", "messages"}
-          : std::set<std::string>{"model", "instructions", "input"};
-
-  MergeExtraNoOverride(j, extra, protectedKeys);
-
-  wxString bodyJson = wxString::FromUTF8(j.dump().c_str());
-
-  APP_DEBUG_LOG("AICLI: SYNC REQUEST:\n%s", wxToStd(bodyJson).c_str());
 
   wxString rawResponse, err;
   if (!DoHttpPost(bodyJson, rawResponse, &err)) {
@@ -1140,40 +1156,13 @@ bool AiClient::SimpleChatAsync(const wxString &systemPrompt,
     return true;
   }
 
-  json j = json::object();
-  j["model"] = std::string(m_settings.model.utf8_str());
-
-  if (IsChatCompletionsEndpoint(m_settings.endpointUrl)) {
-    // chat/completions shape
-    j["messages"] = json::array({json{{"role", "system"}, {"content", std::string(systemPrompt.utf8_str())}},
-                                 json{{"role", "user"}, {"content", std::string(userPrompt.utf8_str())}}});
-  } else {
-    // responses-like shape (OpenAI /v1/responses apod.)
-    j["instructions"] = std::string(systemPrompt.utf8_str());
-    j["input"] = std::string(userPrompt.utf8_str());
-  }
-
-  // Merge extraRequestJson (do not allow overriding core keys)
-  wxString extraErr;
-  json extra;
-  if (!ParseExtraJsonObject(m_settings.extraRequestJson, extra, &extraErr)) {
+  wxString bodyJson, error;
+  if (!BuildHttpTextRequest(m_settings, systemPrompt, userPrompt, bodyJson, &error)) {
     auto *evt = new wxThreadEvent(wxEVT_AI_SIMPLE_CHAT_ERROR);
-    evt->SetString(extraErr);
+    evt->SetString(error);
     wxQueueEvent(handler, evt);
     return false;
   }
-  std::set<std::string> protectedKeys =
-      IsChatCompletionsEndpoint(m_settings.endpointUrl)
-          ? std::set<std::string>{"model", "messages"}
-          : std::set<std::string>{"model", "instructions", "input"};
-
-  MergeExtraNoOverride(j, extra, protectedKeys);
-
-  wxString bodyJson = wxString::FromUTF8(j.dump().c_str());
-
-  APP_DEBUG_LOG("AICLI: REQUEST:\n%s\n%s",
-                wxToStd(systemPrompt).c_str(),
-                wxToStd(userPrompt).c_str());
 
   wxEvtHandler *target = handler;
   wxString bodyCopy = bodyJson;
@@ -1216,9 +1205,123 @@ bool AiClient::SimpleChatAsync(const wxString &systemPrompt,
   return true;
 }
 
+// Convert a complete SSE exchange to the same shape as the non-streaming response.
+static json DecodeToolStream(const wxString &body, bool responses) {
+  std::istringstream lines(wxToStd(body));
+  std::string line, data, text, finish;
+  json completed, usage;
+  std::map<int, json> toolCalls;
+  bool done = false;
+  while (std::getline(lines, line)) {
+    if (!line.empty() && line.back() == '\r')
+      line.pop_back();
+    if (line.compare(0, 5, "data:") == 0) {
+      auto value = line.substr(5);
+      if (!value.empty() && value.front() == ' ')
+        value.erase(0, 1);
+      if (!data.empty())
+        data += '\n';
+      data += value;
+      continue;
+    }
+    if (!line.empty() || data.empty())
+      continue;
+    if (data == "[DONE]") {
+      done = true;
+      break;
+    }
+    const auto event = json::parse(data);
+    data.clear();
+    if (event.contains("error") || event.value("type", "") == "error")
+      throw std::runtime_error("AI endpoint sent a streaming error");
+    if (responses) {
+      const auto type = event.value("type", "");
+      if (type == "response.completed")
+        completed = event.at("response");
+      else if (type == "response.failed" || type == "response.incomplete")
+        throw std::runtime_error("Responses stream did not complete");
+      continue;
+    }
+    if (event.contains("usage") && event.at("usage").is_object())
+      usage = event.at("usage");
+    for (const auto &choice : event.value("choices", json::array())) {
+      if (choice.value("index", 0) != 0)
+        continue;
+      if (choice.contains("finish_reason") && choice.at("finish_reason").is_string())
+        finish = choice.at("finish_reason").get<std::string>();
+      const auto delta = choice.value("delta", json::object());
+      if (delta.contains("content") && delta.at("content").is_string())
+        text += delta.at("content").get<std::string>();
+      for (const auto &fragment : delta.value("tool_calls", json::array())) {
+        const int index = fragment.at("index").get<int>();
+        if (index < 0 || index >= 16)
+          throw std::runtime_error("Invalid streaming tool index");
+        auto &call = toolCalls[index];
+        if (call.is_null())
+          call = {{"type", "function"}, {"id", ""}, {"function", {{"name", ""}, {"arguments", ""}}}};
+        if (fragment.contains("id") && fragment.at("id").is_string())
+          call["id"].get_ref<std::string &>() += fragment.at("id").get<std::string>();
+        const auto function = fragment.value("function", json::object());
+        for (const char *key : {"name", "arguments"}) {
+          if (function.contains(key) && function.at(key).is_string())
+            call["function"][key].get_ref<std::string &>() += function.at(key).get<std::string>();
+        }
+      }
+    }
+  }
+
+  if (responses && completed.is_object())
+    return completed;
+  if (responses || !done || (finish != "stop" && finish != "tool_calls"))
+    throw std::runtime_error("AI stream ended before a complete response");
+  json message = {{"role", "assistant"}, {"content", text}};
+  if (!toolCalls.empty()) {
+    if (finish != "tool_calls")
+      throw std::runtime_error("AI stream did not complete its tool calls");
+    message["tool_calls"] = json::array();
+    for (auto &entry : toolCalls)
+      message["tool_calls"].push_back(std::move(entry.second));
+  }
+  return {{"choices", json::array({{{"message", std::move(message)}, {"finish_reason", finish}}})},
+          {"usage", usage}};
+}
+
+std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
+    const json &request, std::shared_ptr<std::atomic_bool> canceled) const {
+  std::packaged_task<HttpResult()> task([settings = m_settings, request, canceled = std::move(canceled)] {
+    HttpResult result;
+    json extra;
+    if (!ParseExtraJsonObject(settings.extraRequestJson, extra, &result.error))
+      return result;
+
+    json body = request;
+    body["model"] = wxToStd(settings.model);
+    body["stream"] = extra.value("stream", false);
+    const bool responses = settings.httpFormat == AiHttpFormat::Responses;
+    if (responses) {
+      body["store"] = false;
+      body["include"] = json::array({"reasoning.encrypted_content"});
+    }
+    MergeExtraNoOverride(body, extra, {"model", "stream", "store", "input", "include",
+                                       "instructions", "messages", "tools",
+                                       "previous_response_id", "conversation"});
+    AiClient client(settings);
+    if (!client.DoHttpPost(wxString::FromUTF8(body.dump()), result.body, &result.error, canceled.get())) {
+      if (result.error.IsEmpty())
+        result.error = _("HTTP request failed.");
+    } else if (body.at("stream") == true && !TrimCopy(result.body).StartsWith(wxT("{"))) {
+      result.body = wxString::FromUTF8(DecodeToolStream(result.body, responses).dump());
+    }
+    return result;
+  });
+  auto result = task.get_future();
+  std::thread(std::move(task)).detach();
+  return result;
+}
+
 bool AiClient::DoHttpPost(const wxString &bodyJson,
                           wxString &responseOut,
-                          wxString *errorOut) const {
+                          wxString *errorOut, std::atomic_bool *canceled) const {
   responseOut.clear();
 
   wxString apiKey;
@@ -1233,7 +1336,7 @@ bool AiClient::DoHttpPost(const wxString &bodyJson,
     APP_DEBUG_LOG("AICLI: Endpoint %s has no authentication.", wxToStd(m_settings.endpointUrl).c_str());
   }
 
-  return HttpPostWithCurl(m_settings, bodyJson, apiKey, responseOut, errorOut);
+  return HttpPostWithCurl(m_settings, bodyJson, apiKey, responseOut, errorOut, canceled);
 }
 
 bool AiClient::ExtractAssistantText(const wxString &responseJson,

@@ -174,7 +174,7 @@ void FileChangeMonitor::PostChange(const Entry &entry, FileChangeKind kind) {
   wxPostEvent(m_owner, evt);
 }
 
-void FileChangeMonitor::OnTimer(wxTimerEvent &event) {
+void FileChangeMonitor::PollChanges() {
   for (auto &item : m_entries) {
     Entry &entry = item.second;
     const Snapshot current = CaptureSnapshot(entry);
@@ -196,5 +196,9 @@ void FileChangeMonitor::OnTimer(wxTimerEvent &event) {
     PostChange(entry, kind);
   }
 
+}
+
+void FileChangeMonitor::OnTimer(wxTimerEvent &event) {
+  PollChanges();
   event.Skip();
 }

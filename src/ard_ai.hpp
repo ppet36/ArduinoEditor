@@ -24,6 +24,8 @@
 #include <cstdint>
 #include <unordered_map>
 #include <wx/event.h>
+#include <wx/timer.h>
+#include <memory>
 
 class ArduinoEditor;
 class AiExplainPopup;
@@ -112,6 +114,8 @@ public:
 
   // interactive chat
   bool StartInteractiveChat(const wxString &userText, wxEvtHandler *origin);
+  wxString GetLocalMcpConfiguration();
+  bool InterruptInteractiveChat();
   void ResetInteractiveChat();
   void OpenPendingPatchReview(const std::string &id);
   std::vector<AiChatSessionInfo> ListStoredChatSessions() const;
@@ -207,6 +211,27 @@ private:
 
   std::string GetCurrentCode();
   SketchFileBuffer *FindBufferWithFile(const std::string &filename, bool allowCreate = false);
+
+  struct CodexSession;
+  std::unique_ptr<CodexSession> m_codex;
+  wxTimer m_codexTimer;
+  void StartCodexTurn(const wxString &userText, const wxString &context);
+  void PollCodex(wxTimerEvent &event);
+  void HandleCodexMessage(const nlohmann::json &message);
+  void FinishCodexTurn(const wxString &error, bool keepProcess);
+  void StopCodex();
+  struct LocalMcp;
+  std::unique_ptr<LocalMcp> m_localMcp;
+  wxTimer m_mcpTimer;
+  void PollLocalMcp(wxTimerEvent &event);
+  nlohmann::json DispatchMcp(const nlohmann::json &request);
+  struct HttpToolTurn;
+  std::unique_ptr<HttpToolTurn> m_httpToolTurn;
+  wxTimer m_httpToolTimer;
+  void StartHttpToolTurn(const wxString &context);
+  void PollHttpToolTurn(wxTimerEvent &event);
+  nlohmann::json ReviewHttpPatch(const nlohmann::json &args);
+  nlohmann::json RunEditorReadTool(const std::string &name, const nlohmann::json &args);
 
   // Interactive chat machinery
   bool m_chatActive = false;

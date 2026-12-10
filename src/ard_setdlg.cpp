@@ -208,6 +208,8 @@ static void SaveAiModels(wxConfigBase *cfg, const std::vector<AiModelSettings> &
     cfg->Write(base + wxT("/Id"), m.id);
     cfg->Write(base + wxT("/Name"), m.name);
     cfg->Write(base + wxT("/ProviderType"), (long)m.providerType);
+    cfg->Write(base + wxT("/NativeTools"), m.nativeTools);
+    cfg->Write(base + wxT("/HttpFormat"), static_cast<long>(m.httpFormat));
     cfg->Write(base + wxT("/EndpointUrl"), m.endpointUrl);
     cfg->Write(base + wxT("/CliPath"), m.cliPath);
     cfg->Write(base + wxT("/CliArgs"), m.cliArgs);
@@ -607,6 +609,8 @@ void AiSettings::Load(wxConfigBase *cfg) {
   long providerTypeLong = (long)AiProviderType::HttpApi;
   cfg->Read(wxT("AI/ProviderType"), &providerTypeLong, (long)AiProviderType::HttpApi);
   providerType = static_cast<AiProviderType>(providerTypeLong);
+  cfg->Read(wxT("AI/NativeTools"), &nativeTools, false);
+  httpFormat = ParseAiHttpFormat(cfg->ReadLong(wxT("AI/HttpFormat"), 0));
   ConfigReadString(cfg, wxT("AI/EndpointUrl"), endpointUrl, wxEmptyString);
   ConfigReadString(cfg, wxT("AI/CliPath"), cliPath, wxEmptyString);
   ConfigReadString(cfg, wxT("AI/CliArgs"), cliArgs, wxEmptyString);
@@ -632,6 +636,8 @@ void AiSettings::Load(wxConfigBase *cfg) {
 void AiSettings::Save(wxConfigBase *cfg) const {
   cfg->Write(wxT("AI/Enabled"), enabled);
   cfg->Write(wxT("AI/ProviderType"), (long)providerType);
+  cfg->Write(wxT("AI/NativeTools"), nativeTools);
+  cfg->Write(wxT("AI/HttpFormat"), static_cast<long>(httpFormat));
   cfg->Write(wxT("AI/EndpointUrl"), endpointUrl);
   cfg->Write(wxT("AI/CliPath"), cliPath);
   cfg->Write(wxT("AI/CliArgs"), cliArgs);
@@ -735,6 +741,8 @@ ArduinoEditorSettingsDialog::ArduinoEditorSettingsDialog(wxWindow *parent,
     m.id = GenAiModelId();
     m.name = _("Default");
     m.providerType = m_aiSettings.providerType;
+    m.nativeTools = m_aiSettings.nativeTools;
+    m.httpFormat = m_aiSettings.httpFormat;
     m.endpointUrl = TrimCopy(m_aiSettings.endpointUrl);
     m.cliPath = TrimCopy(m_aiSettings.cliPath);
     m.cliArgs = TrimCopy(m_aiSettings.cliArgs);
@@ -1794,7 +1802,7 @@ ArduinoEditorSettingsDialog::ArduinoEditorSettingsDialog(wxWindow *parent,
     if (n.empty())
       n = _("(unnamed)");
     wxString mm = TrimCopy(m.model);
-    if (m.providerType == AiProviderType::CliProcess) {
+    if (m.providerType != AiProviderType::HttpApi) {
       wxString cli = TrimCopy(m.cliPath);
       if (!cli.empty())
         return wxString::Format(wxT("%s  -  CLI (%s)"), n, cli);
@@ -1877,10 +1885,16 @@ ArduinoEditorSettingsDialog::ArduinoEditorSettingsDialog(wxWindow *parent,
       m.id = GenAiModelId();
       m.name = _("New model");
       m.providerType = m_aiSettings.providerType;
+      m.nativeTools = m_aiSettings.nativeTools;
+      m.httpFormat = m_aiSettings.httpFormat;
       m.endpointUrl = TrimCopy(m_aiSettings.endpointUrl);
       m.cliPath = TrimCopy(m_aiSettings.cliPath);
       m.cliArgs = TrimCopy(m_aiSettings.cliArgs);
       m.model = TrimCopy(m_aiSettings.model);
+      if (m.providerType == AiProviderType::HttpApi && m.endpointUrl.IsEmpty()) {
+        m.httpFormat = AiHttpFormat::Responses;
+        m.endpointUrl = wxT("https://api.openai.com/v1/responses");
+      }
 
       ArduinoAiModelDialog dlg(this, m, m_config);
       int rc = dlg.ShowModal();
@@ -1912,6 +1926,8 @@ ArduinoEditorSettingsDialog::ArduinoEditorSettingsDialog(wxWindow *parent,
         m.id = GenAiModelId();
         m.name = wxString::FromUTF8(j.value("name", std::string()));
         m.providerType = static_cast<AiProviderType>(j.value("providerType", (int)AiProviderType::HttpApi));
+        m.nativeTools = j.value("nativeTools", false);
+        m.httpFormat = ParseAiHttpFormat(j.value("httpFormat", 0));
         m.endpointUrl = wxString::FromUTF8(j.value("endpointUrl", std::string()));
         m.cliPath = wxString::FromUTF8(j.value("cliPath", std::string()));
         m.cliArgs = wxString::FromUTF8(j.value("cliArgs", std::string()));
@@ -2093,6 +2109,8 @@ void ArduinoEditorSettingsDialog::LoadAiModels(wxConfigBase *cfg, std::vector<Ai
     long providerTypeLong = (long)AiProviderType::HttpApi;
     cfg->Read(base + wxT("/ProviderType"), &providerTypeLong, (long)AiProviderType::HttpApi);
     m.providerType = static_cast<AiProviderType>(providerTypeLong);
+    cfg->Read(base + wxT("/NativeTools"), &m.nativeTools, false);
+    m.httpFormat = ParseAiHttpFormat(cfg->ReadLong(base + wxT("/HttpFormat"), 0));
     cfg->Read(base + wxT("/EndpointUrl"), &m.endpointUrl, wxEmptyString);
     cfg->Read(base + wxT("/CliPath"), &m.cliPath, wxEmptyString);
     cfg->Read(base + wxT("/CliArgs"), &m.cliArgs, wxEmptyString);
@@ -2119,6 +2137,8 @@ void ArduinoEditorSettingsDialog::ApplyModelToAiSettings(const AiModelSettings &
   settings.id = m.id;
   settings.name = m.name;
   settings.providerType = m.providerType;
+  settings.nativeTools = m.nativeTools;
+  settings.httpFormat = m.httpFormat;
   settings.endpointUrl = m.endpointUrl;
   settings.cliPath = m.cliPath;
   settings.cliArgs = m.cliArgs;

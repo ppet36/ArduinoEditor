@@ -70,6 +70,8 @@ private:
 
   wxTextCtrl *m_nameCtrl = nullptr;
   wxChoice *m_providerChoice = nullptr;
+  wxCheckBox *m_nativeTools = nullptr;
+  wxChoice *m_httpFormatChoice = nullptr;
   wxTextCtrl *m_endpointCtrl = nullptr;
   wxTextCtrl *m_cliPathCtrl = nullptr;
   wxTextCtrl *m_cliArgsCtrl = nullptr;

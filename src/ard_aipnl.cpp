@@ -183,6 +183,21 @@ void ArduinoAiChatPanel::InitUi() {
   m_switchModelBtn->SetCanFocus(false);
   topBar->Add(m_switchModelBtn, 0, wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM | wxRIGHT, 5);
 
+  auto *mcpButton = new wxButton(this, wxID_ANY, _("MCP"));
+  mcpButton->SetToolTip(_("Show local MCP connection settings"));
+  topBar->Add(mcpButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5);
+  mcpButton->Bind(wxEVT_BUTTON, [this](wxCommandEvent &) {
+    const auto config = m_actions ? m_actions->GetLocalMcpConfiguration() : wxString();
+    if (config.IsEmpty()) {
+      wxMessageBox(_("Open a sketch to start the local MCP server."), _("Local MCP"), wxOK, this);
+      return;
+    }
+    wxTextEntryDialog dialog(this, _("Copy these URL and header settings into your MCP client."),
+                             _("Local MCP"), config, wxOK | wxTE_MULTILINE);
+    dialog.SetSize(wxSize(560, 300));
+    dialog.ShowModal();
+  });
+
   sizer->Add(topBar, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 5);
 
   m_sessionChoice->Bind(wxEVT_CHOICE, &ArduinoAiChatPanel::OnSessionChoice, this);
@@ -437,6 +452,8 @@ void ArduinoAiChatPanel::OnRefreshTimer(wxTimerEvent &) {
 }
 
 void ArduinoAiChatPanel::OnSwitchModelClicked(wxCommandEvent &) {
+  if (m_isBusy)
+    return;
   std::vector<AiModelSettings> models;
   ArduinoEditorSettingsDialog::LoadAiModels(m_config, models);
 
@@ -671,6 +688,8 @@ void ArduinoAiChatPanel::OnCharHook(wxKeyEvent &event) {
   }
 
   const int keyCode = event.GetKeyCode();
+  if (m_isBusy && keyCode == WXK_ESCAPE && m_actions && m_actions->InterruptInteractiveChat())
+    return;
 
   if (m_isBusy) {
     event.Skip();
@@ -890,6 +909,12 @@ void ArduinoAiChatPanel::OnChatProgress(wxThreadEvent &event) {
 
   wxString msg = event.GetString();
   if (msg.IsEmpty()) {
+    return;
+  }
+
+  if (event.GetInt() == 1) {
+    m_inputCtrl->SetText(msg.Right(4000));
+    m_inputCtrl->GotoPos(m_inputCtrl->GetTextLength());
     return;
   }
 

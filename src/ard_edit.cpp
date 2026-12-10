@@ -1739,12 +1739,18 @@ bool ArduinoEditor::Save() {
     return false;
   }
 
+  if (m_diskConflict &&
+      wxMessageBox(_("The file changed on disk. Overwrite it with the editor version?"),
+                   _("File changed"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES)
+    return false;
+
   wxString fn = wxString::FromUTF8(GetFilePath());
   if (!m_editor->SaveFile(fn)) {
     ModalMsgDialog(wxString::Format(_("Unable to save file %s."), fn));
     return false;
   }
 
+  m_diskConflict = false;
   m_editor->SetSavePoint();
 
   if (auto *frame = GetOwnerFrame()) {
@@ -1797,6 +1803,7 @@ bool ArduinoEditor::ReloadFromDisk() {
   }
 #endif
 
+  m_diskConflict = false;
   m_editor->EmptyUndoBuffer();
   m_editor->SetSavePoint();
 
