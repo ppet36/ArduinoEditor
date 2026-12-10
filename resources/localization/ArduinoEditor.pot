@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-20 07:35+0200\n"
+"POT-Creation-Date: 2026-09-05 08:10+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,111 +17,379 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: ../src/ai_client.cpp:86
-msgid ""
-"Extra JSON request parameters must be a JSON object (e.g. {\"temperature"
-"\":0.2})."
-msgstr ""
-
-#: ../src/ai_client.cpp:94
-#, c-format
-msgid "Invalid extra request JSON: %s"
-msgstr ""
-
-#: ../src/ai_client.cpp:573 ../src/ai_client.cpp:581 ../src/ai_client.cpp:590
-#: ../src/ai_client.cpp:612 ../src/ai_client.cpp:649 ../src/ai_client.cpp:743
-msgid "Failed to execute CLI process."
-msgstr ""
-
-#: ../src/ai_client.cpp:699 ../src/ard_aimdldlg.cpp:386
-#: ../src/ard_aimdldlg.cpp:492
-msgid "CLI path is empty."
-msgstr ""
-
-#: ../src/ai_client.cpp:706
-#, c-format
-msgid "CLI executable was not found: %s"
-msgstr ""
-
-#: ../src/ai_client.cpp:751
 #, c-format
 msgid ""
-"CLI process failed with exit code %d.\n"
-"%s"
+"\n"
+"\n"
+"**AI changes are available, but diagnostics still report errors.**\n"
+"\n"
+"[Review & apply AI changes...](ai://review_patch/%s)\n"
 msgstr ""
 
-#: ../src/ai_client.cpp:753
-#, c-format
-msgid "CLI process failed with exit code %d."
-msgstr ""
-
-#: ../src/ai_client.cpp:761
-msgid "CLI process finished without output."
-msgstr ""
-
-#: ../src/ai_client.cpp:780
-msgid "Failed to initialize HTTP client (cURL)."
-msgstr ""
-
-#: ../src/ai_client.cpp:886
-msgid "HTTP request failed: "
-msgstr ""
-
-#: ../src/ai_client.cpp:914
-#, c-format
-msgid "HTTP error %ld from AI endpoint: %s"
-msgstr ""
-
-#: ../src/ai_client.cpp:923
 #, c-format
 msgid ""
-"HTTP error %ld from AI endpoint. Response body:\n"
-"%s"
+"\n"
+"\n"
+"<info with type %s requested>\n"
 msgstr ""
 
-#: ../src/ai_client.cpp:1000
-msgid "No API key found in the system secret store or OPENAI_API_KEY."
-msgstr ""
-
-#: ../src/ai_client.cpp:1008 ../src/ai_client.cpp:1028
-#: ../src/ai_client.cpp:1110
-msgid "AI is not enabled or not configured."
-msgstr ""
-
-#: ../src/ai_client.cpp:1087
-msgid "Could not extract assistant text."
-msgstr ""
-
-#: ../src/ai_client.cpp:1135
-msgid "CLI process failed."
-msgstr ""
-
-#: ../src/ai_client.cpp:1190
-msgid "HTTP request failed."
-msgstr ""
-
-#: ../src/ai_client.cpp:1208
-msgid "Could not extract assistant text from AI response."
-msgstr ""
-
-#: ../src/ai_client.cpp:1435
-msgid ""
-"Could not extract assistant text from AI response.\n"
-"Raw JSON (truncated):\n"
-msgstr ""
-
-#: ../src/ai_client.cpp:1516
-msgid ""
-"Could not extract assistant text from AI response.\n"
-"Raw response (truncated):\n"
-msgstr ""
-
-#: ../src/ai_client.cpp:1521
 #, c-format
-msgid "Failed to parse AI response: %s"
+msgid ""
+"\n"
+"\n"
+"<patch applied into file %s>\n"
 msgstr ""
 
-#: ../src/ard_aboutdlg.cpp:33
+#, c-format
+msgid ""
+"\n"
+"\n"
+"<patch into file %s (%d-%d)>\n"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"<patch rejected: file_range required>\n"
+msgstr ""
+
+msgid ""
+"\n"
+"\n"
+"<patch rejected>"
+msgstr ""
+
+msgid ""
+"\n"
+"Declaration:"
+msgstr ""
+
+msgid ""
+"\n"
+"Do you really want to uninstall it?"
+msgstr ""
+
+msgid ""
+"\n"
+"Do you want to install these dependencies as well?"
+msgstr ""
+
+msgid ""
+"\n"
+"Note: Arduino library metadata can be wrong. The Library Manager will be "
+"opened so you can choose what to install.\n"
+"\n"
+msgstr ""
+
+msgid ""
+"\n"
+"Uninstalling this library may break those libraries.\n"
+msgstr ""
+
+#, c-format
+msgid ""
+"\n"
+"[ERROR] %s\n"
+msgstr ""
+
+msgid ""
+"\n"
+"[INFO] Serial monitor blocked - port released.\n"
+msgstr ""
+
+msgid ""
+"\n"
+"[INFO] Serial monitor unblocked - port re-opened.\n"
+msgstr ""
+
+msgid ""
+"\n"
+"```"
+msgstr ""
+
+msgid ""
+"  <h3>Arduino Editor License (GPLv3)</h3>\n"
+"  <p>\n"
+"    Arduino Editor is free software: you can redistribute it and/or modify "
+"it\n"
+"    under the terms of the GNU General Public License version 3 (GPLv3).\n"
+"  </p>\n"
+"  <p>\n"
+"    For the full license text see:<br>\n"
+"    <a href=\"https://www.gnu.org/licenses/gpl-3.0.html#license-text\">\n"
+"      https://www.gnu.org/licenses/gpl-3.0.html\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>Clang/LLVM License</h3>\n"
+"  <p>\n"
+"    Clang and LLVM are distributed under the Apache License v2.0\n"
+"    with LLVM exceptions.\n"
+"  </p>\n"
+"  <p>\n"
+"    For details see:<br>\n"
+"    <a href=\"https://llvm.org/docs/DeveloperPolicy.html#license\">\n"
+"      https://llvm.org/docs/DeveloperPolicy.html#license\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>arduino-cli License (GPLv3)</h3>\n"
+"  <p>\n"
+"    This product bundles the <strong>arduino-cli</strong> executable in "
+"binary form.\n"
+"    arduino-cli is distributed under the terms of the GNU General Public "
+"License\n"
+"    version 3 (GPLv3).\n"
+"  </p>\n"
+"  <p>\n"
+"    For the full license text see:<br>\n"
+"    <a href=\"https://github.com/arduino/arduino-cli/blob/master/"
+"LICENSE.txt\">\n"
+"      https://github.com/arduino/arduino-cli/blob/master/LICENSE.txt\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>cURL / libcurl License</h3>\n"
+"  <p>\n"
+"    This application uses libcurl (cURL) for network communication.\n"
+"  </p>\n"
+"  <p>\n"
+"    curl and libcurl are distributed under a permissive MIT/X derivative "
+"license.\n"
+"  </p>\n"
+"  <p>\n"
+"    For details see:<br>\n"
+"    <a href=\"https://curl.se/docs/copyright.html\">\n"
+"      https://curl.se/docs/copyright.html\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>maddy Markdown Parser (MIT)</h3>\n"
+"  <p>\n"
+"    This application includes maddy, a C++ Markdown to HTML header-only "
+"parser library,\n"
+"    distributed under the MIT License.\n"
+"  </p>\n"
+"  <p>\n"
+"    Project home:<br>\n"
+"    <a href=\"https://github.com/progsource/maddy\">\n"
+"      https://github.com/progsource/maddy\n"
+"    </a>\n"
+"  </p>\n"
+"  <p>\n"
+"    License text:<br>\n"
+"    <a href=\"https://github.com/progsource/maddy/blob/master/LICENSE\">\n"
+"      https://github.com/progsource/maddy/blob/master/LICENSE\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>nlohmann/json (MIT)</h3>\n"
+"  <p>\n"
+"    This application includes nlohmann/json, a single-header JSON library "
+"for Modern C++,\n"
+"    distributed under the MIT License.\n"
+"  </p>\n"
+"  <p>\n"
+"    Project home:<br>\n"
+"    <a href=\"https://github.com/nlohmann/json\">\n"
+"      https://github.com/nlohmann/json\n"
+"    </a>\n"
+"  </p>\n"
+"  <p>\n"
+"    License text:<br>\n"
+"    <a href=\"https://github.com/nlohmann/json/blob/develop/LICENSE.MIT\">\n"
+"      https://github.com/nlohmann/json/blob/develop/LICENSE.MIT\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+msgid ""
+"  <hr>\n"
+"  <h3>wxWidgets License</h3>\n"
+"  <p>\n"
+"    wxWidgets is distributed under the wxWidgets License.\n"
+"  </p>\n"
+"  <p>\n"
+"    For details see:<br>\n"
+"    <a href=\"https://www.wxwidgets.org/about/licence/\">\n"
+"      https://www.wxwidgets.org/about/licence/\n"
+"    </a>\n"
+"  </p>\n"
+msgstr ""
+
+#, c-format
+msgid "%ld ms"
+msgstr ""
+
+#, c-format
+msgid "%ld sec"
+msgstr ""
+
+#, c-format
+msgid "%ld:%02ld hour"
+msgstr ""
+
+#, c-format
+msgid "%ld:%02ld min"
+msgstr ""
+
+#, c-format
+msgid "%s (in: %d, out: %d, tot: %d) tokens"
+msgstr ""
+
+#, c-format
+msgid "%s (in: %lld, out: %lld, tot: %lld) tokens"
+msgstr ""
+
+#, c-format
+msgid "%s (in: %lld, out: %lld, tot: %lld) tokens, %d calls"
+msgstr ""
+
+#, c-format
+msgid "%s failed. See the CLI output for more information."
+msgstr ""
+
+#, c-format
+msgid "%s started..."
+msgstr ""
+
+msgid "&About Arduino Editor...\tShift-F1"
+msgstr ""
+
+msgid "&Copy\tCtrl+C"
+msgstr ""
+
+msgid "&Delete\tDel"
+msgstr ""
+
+msgid "&File"
+msgstr ""
+
+msgid "&Find...\tCtrl+F"
+msgstr ""
+
+msgid "&Help"
+msgstr ""
+
+msgid "&Paste\tCtrl+V"
+msgstr ""
+
+msgid "&Project"
+msgstr ""
+
+msgid "&Redo\tCtrl+Y"
+msgstr ""
+
+msgid "&Tools"
+msgstr ""
+
+msgid "&Undo\tCtrl+Z"
+msgstr ""
+
+msgid "&View"
+msgstr ""
+
+msgid ""
+"' has missing dependencies:\n"
+"\n"
+msgstr ""
+
+msgid "(Cannot open SketchesDir)"
+msgstr ""
+
+msgid "(Empty)"
+msgstr ""
+
+msgid ""
+"(Loaded previous session context.)\n"
+"\n"
+msgstr ""
+
+msgid "(No sketches found)"
+msgstr ""
+
+msgid "(SketchesDir does not exist)"
+msgstr ""
+
+msgid "(no saved sessions)"
+msgstr ""
+
+msgid "(none)"
+msgstr ""
+
+msgid "(unnamed)"
+msgstr ""
+
+msgid "(unused)"
+msgstr ""
+
+msgid "(used)"
+msgstr ""
+
+msgid ", latest"
+msgstr ""
+
+msgid "--- Select board ---"
+msgstr ""
+
+#, c-format
+msgid "-------- change block #%zu (aligned lines %d-%d) --------"
+msgstr ""
+
+#, c-format
+msgid "... and %lu more"
+msgstr ""
+
+msgid ""
+"// Cannot open directory:\n"
+"// "
+msgstr ""
+
+msgid ""
+"// Cannot open file:\n"
+"// "
+msgstr ""
+
+msgid ""
+"// Example not found:\n"
+"// "
+msgstr ""
+
+msgid ""
+"// No .ino (or .cpp) file found in:\n"
+"// "
+msgstr ""
+
+msgid "<CR>"
+msgstr ""
+
+msgid "<CR><LF>"
+msgstr ""
+
+msgid "<IDE forced error solving>"
+msgstr ""
+
+msgid "<LF>"
+msgstr ""
+
+msgid "<default>"
+msgstr ""
+
 #, c-format
 msgid ""
 "<html>\n"
@@ -157,8 +425,9 @@ msgid ""
 "   <hr>\n"
 "\n"
 "   <p>\n"
-"     <b>Project homepage and source code:&nbsp;</b><a href=\"https://github."
-"com/ppet36/ArduinoEditor\">https://github.com/ppet36/ArduinoEditor</a>\n"
+"     <b>Project homepage and source code:&nbsp;</b><a href=\"https://"
+"github.com/ppet36/ArduinoEditor\">https://github.com/ppet36/ArduinoEditor</"
+"a>\n"
 "   </p>\n"
 "\n"
 "   <hr>\n"
@@ -224,8 +493,8 @@ msgid ""
 "   <a name=\"project\"></a>\n"
 "   <h3>Project-wide Multi-file Support</h3>\n"
 "   <p>\n"
-"     Full support for structured sketches and multiple files (.ino/.cpp/."
-"hpp), including\n"
+"     Full support for structured sketches and multiple files "
+"(.ino/.cpp/.hpp), including\n"
 "     project-wide indexing, navigation and explicit support for structured "
 "Arduino projects.\n"
 "   </p>\n"
@@ -304,213 +573,2668 @@ msgid ""
 "</html>\n"
 msgstr ""
 
-#: ../src/ard_aboutdlg.cpp:203
-msgid ""
-"  <h3>Arduino Editor License (GPLv3)</h3>\n"
-"  <p>\n"
-"    Arduino Editor is free software: you can redistribute it and/or modify "
-"it\n"
-"    under the terms of the GNU General Public License version 3 (GPLv3).\n"
-"  </p>\n"
-"  <p>\n"
-"    For the full license text see:<br>\n"
-"    <a href=\"https://www.gnu.org/licenses/gpl-3.0.html#license-text\">\n"
-"      https://www.gnu.org/licenses/gpl-3.0.html\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:216
-msgid ""
-"  <hr>\n"
-"  <h3>wxWidgets License</h3>\n"
-"  <p>\n"
-"    wxWidgets is distributed under the wxWidgets License.\n"
-"  </p>\n"
-"  <p>\n"
-"    For details see:<br>\n"
-"    <a href=\"https://www.wxwidgets.org/about/licence/\">\n"
-"      https://www.wxwidgets.org/about/licence/\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:229
-msgid ""
-"  <hr>\n"
-"  <h3>Clang/LLVM License</h3>\n"
-"  <p>\n"
-"    Clang and LLVM are distributed under the Apache License v2.0\n"
-"    with LLVM exceptions.\n"
-"  </p>\n"
-"  <p>\n"
-"    For details see:<br>\n"
-"    <a href=\"https://llvm.org/docs/DeveloperPolicy.html#license\">\n"
-"      https://llvm.org/docs/DeveloperPolicy.html#license\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:243
-msgid ""
-"  <hr>\n"
-"  <h3>cURL / libcurl License</h3>\n"
-"  <p>\n"
-"    This application uses libcurl (cURL) for network communication.\n"
-"  </p>\n"
-"  <p>\n"
-"    curl and libcurl are distributed under a permissive MIT/X derivative "
-"license.\n"
-"  </p>\n"
-"  <p>\n"
-"    For details see:<br>\n"
-"    <a href=\"https://curl.se/docs/copyright.html\">\n"
-"      https://curl.se/docs/copyright.html\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:259
-msgid ""
-"  <hr>\n"
-"  <h3>maddy Markdown Parser (MIT)</h3>\n"
-"  <p>\n"
-"    This application includes maddy, a C++ Markdown to HTML header-only "
-"parser library,\n"
-"    distributed under the MIT License.\n"
-"  </p>\n"
-"  <p>\n"
-"    Project home:<br>\n"
-"    <a href=\"https://github.com/progsource/maddy\">\n"
-"      https://github.com/progsource/maddy\n"
-"    </a>\n"
-"  </p>\n"
-"  <p>\n"
-"    License text:<br>\n"
-"    <a href=\"https://github.com/progsource/maddy/blob/master/LICENSE\">\n"
-"      https://github.com/progsource/maddy/blob/master/LICENSE\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:279
-msgid ""
-"  <hr>\n"
-"  <h3>arduino-cli License (GPLv3)</h3>\n"
-"  <p>\n"
-"    This product bundles the <strong>arduino-cli</strong> executable in "
-"binary form.\n"
-"    arduino-cli is distributed under the terms of the GNU General Public "
-"License\n"
-"    version 3 (GPLv3).\n"
-"  </p>\n"
-"  <p>\n"
-"    For the full license text see:<br>\n"
-"    <a href=\"https://github.com/arduino/arduino-cli/blob/master/LICENSE.txt"
-"\">\n"
-"      https://github.com/arduino/arduino-cli/blob/master/LICENSE.txt\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:294
-msgid ""
-"  <hr>\n"
-"  <h3>nlohmann/json (MIT)</h3>\n"
-"  <p>\n"
-"    This application includes nlohmann/json, a single-header JSON library "
-"for Modern C++,\n"
-"    distributed under the MIT License.\n"
-"  </p>\n"
-"  <p>\n"
-"    Project home:<br>\n"
-"    <a href=\"https://github.com/nlohmann/json\">\n"
-"      https://github.com/nlohmann/json\n"
-"    </a>\n"
-"  </p>\n"
-"  <p>\n"
-"    License text:<br>\n"
-"    <a href=\"https://github.com/nlohmann/json/blob/develop/LICENSE.MIT\">\n"
-"      https://github.com/nlohmann/json/blob/develop/LICENSE.MIT\n"
-"    </a>\n"
-"  </p>\n"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:329 ../src/ard_ed_frm.cpp:3071
-msgid "About Arduino Editor"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:360
-msgid "About"
-msgstr ""
-
-#: ../src/ard_aboutdlg.cpp:381
-msgid "Licenses"
-msgstr ""
-
-#: ../src/ard_ai.cpp:962 ../src/ard_aipnl.cpp:783
 #, c-format
-msgid "%s (in: %d, out: %d, tot: %d) tokens"
+msgid "<info with type %s requested>\n"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1039
-msgid "Another AI action is running."
+msgid "<loading programmers...>"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1040 ../src/ard_ai.cpp:1047 ../src/ard_ai.cpp:1055
-#: ../src/ard_ai.cpp:3534 ../src/ard_ai.cpp:3840 ../src/ard_ai.cpp:4168
-#: ../src/ard_ai.cpp:4249 ../src/ard_ai.cpp:4335 ../src/ard_ai.cpp:4755
-msgid "Arduino Editor AI"
+msgid "<unknown>"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1046
-msgid "AI is disabled. Enable it in Settings -> AI."
+msgid "A key is already stored. Leave empty to keep it."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1054
-msgid "This AI action is available only for HTTP API providers."
+#, c-format
+msgid "A new version is available: %s (you have %s)"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1089
-msgid "Please select some code you want to explain."
+msgid "AI"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1090 ../src/ard_ai.cpp:1102 ../src/ard_ai.cpp:1124
-#: ../src/ard_ai.cpp:4204
+msgid "AI Test"
+msgstr ""
+
+msgid "AI assistant"
+msgstr ""
+
+msgid "AI chat - assistant messages:"
+msgstr ""
+
+msgid "AI chat - error messages:"
+msgstr ""
+
+msgid "AI chat - info messages:"
+msgstr ""
+
+msgid "AI chat - system messages:"
+msgstr ""
+
+msgid "AI chat - user messages:"
+msgstr ""
+
+msgid ""
+"AI chat ready.\n"
+"You can ask coding questions or request refactoring.\n"
+"\n"
+"The chat has access to all sketch files.\n"
+"It may request files, propose modifications as patches,\n"
+"and - with your confirmation - create new files.\n"
+"\n"
+"Type your message and press Enter to send.\n"
+"(Shift+Enter inserts a new line.)"
+msgstr ""
+
 msgid "AI explain selection"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1101
-msgid "The selected text is empty or whitespace only."
+msgid "AI explains the meaning and behavior of the selected code."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1109
+msgid "AI explanation"
+msgstr ""
+
+msgid "AI finished without a clean patch."
+msgstr ""
+
+msgid "AI generate documentation"
+msgstr ""
+
+msgid "AI generates a documentation comment for the symbol under the cursor."
+msgstr ""
+
+msgid "AI generates documentation comments for all functions in this file."
+msgstr ""
+
+msgid "AI generates documentation for all methods of the selected class."
+msgstr ""
+
 msgid ""
-"You are an expert Arduino/C++ assistant integrated into an IDE. Explain the "
-"selected code snippet in a clear and concise way. Focus on what it does, "
-"important details, side-effects and possible pitfalls. Answer in English."
+"AI integration can use either an HTTP(S) API endpoint\n"
+"or an external CLI tool for interactive chat output."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1115
+msgid "AI interactive chat"
+msgstr ""
+
+msgid "AI is disabled. Enable it in Settings -> AI."
+msgstr ""
+
+msgid "AI is not enabled or not configured."
+msgstr ""
+
+msgid "AI model"
+msgstr ""
+
+msgid "AI model thinking..."
+msgstr ""
+
+msgid "AI optimize function or method"
+msgstr ""
+
+msgid "AI optimizes function or method."
+msgstr ""
+
+msgid "AI patch does not apply to the current file."
+msgstr ""
+
+msgid "AI reached the maximum number of iterations."
+msgstr ""
+
+msgid ""
+"AI reached the maximum number of iterations.\n"
+"\t\n"
+"Do you want to continue?"
+msgstr ""
+
+msgid "AI request failed:\n"
+msgstr ""
+
+msgid "AI solve project errors"
+msgstr ""
+
+msgid ""
+"API key is required for this endpoint (no key provided and none stored)."
+msgstr ""
+
+msgid "API key not saved"
+msgstr ""
+
+msgid "API key:"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "About Arduino Editor"
+msgstr ""
+
+msgid "Action"
+msgstr ""
+
+msgid "Active model:"
+msgstr ""
+
+msgid "Add a missing function declaration to the appropriate header file."
+msgstr ""
+
+msgid "Add..."
+msgstr ""
+
+msgid "Additional Boards Manager URLs (one per line):"
+msgstr ""
+
+msgid "After extraction, the arduino-cli executable was not found at:\n"
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "All files (*)|*"
+msgstr ""
+
+msgid "All saved..."
+msgstr ""
+
+msgid "All topics"
+msgstr ""
+
+msgid "Allow unsafe install"
+msgstr ""
+
+#, c-format
+msgid ""
+"An declaration of this function already exists in %s.\n"
+"Do you want to open it?"
+msgstr ""
+
+#, c-format
+msgid ""
+"An implementation of this function already exists in %s.\n"
+"Do you want to open it?"
+msgstr ""
+
+msgid "An update check is already in progress."
+msgstr ""
+
+msgid "Another AI action is running."
+msgstr ""
+
+msgid "Application initializing..."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Architectures:"
+msgstr ""
+
+msgid "Arduino Clang completion initialized for "
+msgstr ""
+
+msgid "Arduino Cores"
+msgstr ""
+
+msgid "Arduino Editor"
+msgstr ""
+
+msgid "Arduino Editor AI"
+msgstr ""
+
+msgid ""
+"Arduino Editor cannot run without arduino-cli.\n"
+"\n"
+"Please install arduino-cli and restart the application."
+msgstr ""
+
+msgid "Arduino Libraries"
+msgstr ""
+
+msgid "Arduino Library Examples"
+msgstr ""
+
+msgid "Arduino toolchain setup"
+msgstr ""
+
+msgid "Arduino-like"
+msgstr ""
+
+msgid "Assistant"
+msgstr ""
+
+msgid "Authentication"
+msgstr ""
+
+msgid "Auto indent:"
+msgstr ""
+
+msgid "Auto-Document All Functions in File"
+msgstr ""
+
+msgid "Autocompletion delay (ms):"
+msgstr ""
+
+msgid ""
+"Automatic arduino-cli installation is not supported on this platform.\n"
+"\n"
+"Please install arduino-cli manually and restart the application."
+msgstr ""
+
+msgid "Automatically check for application updates "
+msgstr ""
+
+msgid "Automatically check for board package updates "
+msgstr ""
+
+msgid "Automatically check for library updates "
+msgstr ""
+
+msgid "Autoscroll"
+msgstr ""
+
+msgid "Available versions:"
+msgstr ""
+
+msgid "Available versions:\n"
+msgstr ""
+
+msgid "Back\tAlt-Left"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Background activity"
+msgstr ""
+
+msgid "Background activity in progress (e.g. AI, parsing)"
+msgstr ""
+
+msgid "Background:"
+msgstr ""
+
+msgid "Baud:"
+msgstr ""
+
+msgid "Behavior"
+msgstr ""
+
+msgid "Board"
+msgstr ""
+
+msgid "Board (FQBN) is not set. Cannot upload HEX file.\n"
+msgstr ""
+
+msgid "Board has no options."
+msgstr ""
+
+msgid "Board platform"
+msgstr ""
+
+msgid "Board settings"
+msgstr ""
+
+#, c-format
+msgid "Board updates (%zu)..."
+msgstr ""
+
+msgid "Board updates..."
+msgstr ""
+
+msgid "Boards"
+msgstr ""
+
+msgid "Boards manager...\tCtrl+Shift+B"
+msgstr ""
+
+msgid "Boards:\n"
+msgstr ""
+
+msgid "Brace match:"
+msgstr ""
+
+msgid "Brace mismatch:"
+msgstr ""
+
+msgid "Browse"
+msgstr ""
+
+msgid "Browse and preview Arduino library examples"
+msgstr ""
+
+msgid "Browse..."
+msgstr ""
+
+msgid "Build\tCtrl+R"
+msgstr ""
+
+msgid "Build sketch (Ctrl+R)"
+msgstr ""
+
+msgid "Build sketch using arduino-cli"
+msgstr ""
+
+msgid ""
+"Build successful.\n"
+"\t\n"
+msgstr ""
+
+msgid "Building project..."
+msgstr ""
+
+msgid "Busy"
+msgstr ""
+
+msgid "Busy: heavy operation running"
+msgstr ""
+
+msgid "Bytes per line:"
+msgstr ""
+
+msgid "CLI"
+msgstr ""
+
+msgid "CLI arguments:"
+msgstr ""
+
+#, c-format
+msgid "CLI executable was not found: %s"
+msgstr ""
+
+msgid "CLI path is empty."
+msgstr ""
+
+msgid "CLI path:"
+msgstr ""
+
+msgid "CLI process"
+msgstr ""
+
+#, c-format
+msgid "CLI process failed with exit code %d."
+msgstr ""
+
+#, c-format
+msgid ""
+"CLI process failed with exit code %d.\n"
+"%s"
+msgstr ""
+
+msgid "CLI process failed."
+msgstr ""
+
+msgid "CLI process finished without output."
+msgstr ""
+
+msgid "Calltip background:"
+msgstr ""
+
+msgid "Calltip text:"
+msgstr ""
+
+#, c-format
+msgid "Can't create file '%s'."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cancelled"
+msgstr ""
+
+#, c-format
+msgid "Cannot create file '%s'."
+msgstr ""
+
+msgid "Cannot create file outside of project."
+msgstr ""
+
+msgid "Cannot create folder."
+msgstr ""
+
+msgid "Cannot delete .ino file of sketch."
+msgstr ""
+
+msgid "Cannot delete .ino file of the sketch."
+msgstr ""
+
+msgid ""
+"Cannot determine application directory.\n"
+"Please install arduino-cli manually."
+msgstr ""
+
+#, c-format
+msgid "Cannot open '%s' in associated application."
+msgstr ""
+
+msgid "Category"
+msgstr ""
+
+msgid "Category: "
+msgstr ""
+
+msgid "Change"
+msgstr ""
+
+msgid "Chat history"
+msgstr ""
+
+msgid "Check GitHub for a newer version of Arduino Editor"
+msgstr ""
+
+msgid "Check for Updates..."
+msgstr ""
+
+msgid "Check for updates"
+msgstr ""
+
+msgid "Checking installed cores..."
+msgstr ""
+
+msgid "Clang format:"
+msgstr ""
+
+msgid "Clang-format options"
+msgstr ""
+
+msgid "Clang/LLVM"
+msgstr ""
+
+msgid "Class body range is not available."
+msgstr ""
+
+msgid "Class browser"
+msgstr ""
+
+msgid "Clean\tShift+Ctrl+K"
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear history"
+msgstr ""
+
+msgid "Clear stored key"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Close All"
+msgstr ""
+
+msgid "Close Others"
+msgstr ""
+
+msgid "Close tab"
+msgstr ""
+
+msgid "Code completion engine is not available."
+msgstr ""
+
+msgid "Code completion is not initialized yet."
+msgstr ""
+
+msgid "Colors"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Comments:"
+msgstr ""
+
+msgid "Compilation"
+msgstr ""
+
+msgid "Compile-commands resolver"
+msgstr ""
+
+msgid "Compiled HEX file exported."
+msgstr ""
+
+msgid ""
+"Completion mode:\n"
+"- Off - code completion is disabled.\n"
+"- Only on request - completion is triggered only with Ctrl+Space.\n"
+"- While writing - dynamic code completion while typing."
+msgstr ""
+
+msgid ""
+"Configure advanced clang-format overrides (used when there is no .clang-"
+"format in the sketch)."
+msgstr ""
+
+msgid "Confirm exit"
+msgstr ""
+
+msgid "Confirmation"
+msgstr ""
+
+msgid "Connection test failed."
+msgstr ""
+
+msgid "Connection test succeeded."
+msgstr ""
+
+msgid "Continue"
+msgstr ""
+
+msgid "Continue without board"
+msgstr ""
+
+msgid ""
+"Controls how saved chat sessions are labeled in the session list.\n"
+"The title is generated only once, when the session starts."
+msgstr ""
+
+msgid "Copy\tCtrl+C"
+msgstr ""
+
+msgid "Copy all problems"
+msgstr ""
+
+msgid "Copy problem"
+msgstr ""
+
+msgid "Core"
+msgstr ""
+
+msgid "Core platform"
+msgstr ""
+
+msgid "Could not extract assistant text from AI response."
+msgstr ""
+
+msgid ""
+"Could not extract assistant text from AI response.\n"
+"Raw JSON (truncated):\n"
+msgstr ""
+
+msgid ""
+"Could not extract assistant text from AI response.\n"
+"Raw response (truncated):\n"
+msgstr ""
+
+msgid "Could not extract assistant text."
+msgstr ""
+
+msgid "Create a new function from the selected block of code."
+msgstr ""
+
+msgid "Create declaration in header"
+msgstr ""
+
+msgid "Create declaration in header..."
+msgstr ""
+
+msgid "Create new sketch"
+msgstr ""
+
+msgid "Creating completion engine..."
+msgstr ""
+
+msgid "Cu&t\tCtrl+X"
+msgstr ""
+
+msgid "Current line background:"
+msgstr ""
+
+msgid "Cursor is not on a class or struct declaration."
+msgstr ""
+
+msgid "Cursor is not on a function or method declaration."
+msgstr ""
+
+msgid "Custom"
+msgstr ""
+
+msgid "Custom warning flags"
+msgstr ""
+
+msgid "Dark theme"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+msgid "Delete file"
+msgstr ""
+
+msgid "Delete folder"
+msgstr ""
+
+msgid "Deleted"
+msgstr ""
+
+#, c-format
+msgid "Deleted file: %s"
+msgstr ""
+
+msgid "Dependencies:"
+msgstr ""
+
+msgid "Deprecated list color:"
+msgstr ""
+
+msgid "Detect and clean up unused or duplicate #include directives."
+msgstr ""
+
+msgid "Development board options"
+msgstr ""
+
+msgid "Diagnostic evaluation..."
+msgstr ""
+
+msgid "Diagnostics are resolved only after saving the file."
+msgstr ""
+
+msgid ""
+"Diagnostics mode:\n"
+"- Off - diagnostics will not be generated.\n"
+"- Translation unit - only the source files reachable from the .ino file.\n"
+"- Whole project - all source files belonging to the sketch."
+msgstr ""
+
+msgid "Diagnostics turned off."
+msgstr ""
+
+#, c-format
+msgid "Directory '%s' already exists."
+msgstr ""
+
+#, c-format
+msgid "Directory '%s' could not be opened."
+msgstr ""
+
+#, c-format
+msgid "Directory '%s' does not exist."
+msgstr ""
+
+msgid "Discard"
+msgstr ""
+
+msgid "Display hover info:"
+msgstr ""
+
+msgid "Display values"
+msgstr ""
+
+msgid "Do you really want to clear the recent sketches history?"
+msgstr ""
+
+msgid "Do you really want to uninstall core:\n"
+msgstr ""
+
+msgid "Do you really want to uninstall library:\n"
+msgstr ""
+
+#, c-format
+msgid "Do you want to delete file %s?"
+msgstr ""
+
+#, c-format
+msgid "Do you want to delete folder %s and all its contents?"
+msgstr ""
+
+msgid "Document All Methods in Class"
+msgstr ""
+
+msgid "Document is read-only."
+msgstr ""
+
+#, c-format
+msgid "Documentation generated for %zu symbol(s)."
+msgstr ""
+
+#, c-format
+msgid ""
+"Documentation was generated, but no suitable insertion points were found "
+"(%zu symbol(s))."
+msgstr ""
+
+msgid "Don't show again."
+msgstr ""
+
+msgid "Done."
+msgstr ""
+
+msgid "Download error"
+msgstr ""
+
+msgid ""
+"Downloading arduino-cli failed.\n"
+"\n"
+"Command was:\n"
+msgstr ""
+
+msgid "Downloading arduino-cli..."
+msgstr ""
+
+msgid "Edge column:"
+msgstr ""
+
+msgid "Editor"
+msgstr ""
+
+msgid "Editor behavior"
+msgstr ""
+
+msgid "Editor font:"
+msgstr ""
+
+msgid "Email:"
+msgstr ""
+
+msgid "Email: "
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+msgid "Enable AI-powered features (code fixes, explanations, ...)"
+msgstr ""
+
+msgid "Enable fixed Y range"
+msgstr ""
+
+msgid "Endpoint URL is empty."
+msgstr ""
+
+msgid "Endpoint URL:"
+msgstr ""
+
+msgid "English"
+msgstr ""
+
+msgid ""
+"Enter Git repository URL (e.g. https://github.com/arduino-libraries/"
+"WiFi101.git or with #version):"
+msgstr ""
+
+msgid ""
+"Enter custom warning flags.\n"
+"Tip: one flag per line is easiest to read (e.g. -Wall, -Wextra, -Wno-shadow, "
+"-Wformat=2)."
+msgstr ""
+
+msgid "Enter new file name:"
+msgstr ""
+
+msgid "Enter sketch name:"
+msgstr ""
+
+msgid "Enter the password for OTA upload:"
+msgstr ""
+
+msgid "Enter your API key (will be stored securely)."
+msgstr ""
+
+msgid "Enumerating available boards..."
+msgstr ""
+
+msgid "Error"
+msgstr ""
+
+#, c-format
+msgid "Error creating directory '%s'."
+msgstr ""
+
+msgid "Error creating sketchbook"
+msgstr ""
+
+msgid "Error loading board options."
+msgstr ""
+
+msgid "Error loading default board options."
+msgstr ""
+
+msgid "Error:"
+msgstr ""
+
+msgid "Example"
+msgstr ""
+
+msgid "Example directory does not exist:\n"
+msgstr ""
+
+msgid "Examples...\tCtrl+E"
+msgstr ""
+
+msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr ""
+
+msgid "Exit"
+msgstr ""
+
+msgid "Exit the application"
+msgstr ""
+
+msgid "Explain selection"
+msgstr ""
+
+msgid "Export"
+msgstr ""
+
+msgid "Export HEX file"
+msgstr ""
+
+msgid "Export compiled HEX file"
+msgstr ""
+
+msgid "Export compiled HEX..."
+msgstr ""
+
+msgid "Export model to JSON"
+msgstr ""
+
+msgid "Export..."
+msgstr ""
+
+msgid "External files"
+msgstr ""
+
+msgid ""
+"Extra JSON request parameters must be a JSON object (e.g. "
+"{\"temperature\":0.2})."
+msgstr ""
+
+msgid "Extra request JSON"
+msgstr ""
+
+msgid "Extract function"
+msgstr ""
+
+msgid "Extract function..."
+msgstr ""
+
+msgid "Extract the selected expression into a new local variable."
+msgstr ""
+
+msgid ""
+"Extracting arduino-cli failed.\n"
+"\n"
+"Command was:\n"
+msgstr ""
+
+msgid "Extracting arduino-cli..."
+msgstr ""
+
+msgid "Extraction error"
+msgstr ""
+
+msgid "Failed create Arduino Clang completion!"
+msgstr ""
+
+msgid "Failed to copy example to:\n"
+msgstr ""
+
+#, c-format
+msgid ""
+"Failed to create the default sketchbook folder:\n"
+"\n"
+"%s\n"
+"\n"
+"Please create a sketch folder manually and use 'Open sketch'."
+msgstr ""
+
+#, c-format
+msgid "Failed to delete %s."
+msgstr ""
+
+msgid "Failed to delete: "
+msgstr ""
+
+msgid "Failed to execute CLI process."
+msgstr ""
+
+msgid "Failed to initialize HTTP client (cURL)."
+msgstr ""
+
+msgid "Failed to load Arduino cores from arduino-cli."
+msgstr ""
+
+msgid "Failed to load Arduino libraries from arduino-cli."
+msgstr ""
+
+msgid "Failed to load available boards from arduino-cli."
+msgstr ""
+
+msgid "Failed to load installed Arduino cores from arduino-cli."
+msgstr ""
+
+msgid "Failed to load installed Arduino libraries from arduino-cli."
+msgstr ""
+
+msgid "Failed to open serial port"
+msgstr ""
+
+#, c-format
+msgid "Failed to parse AI response: %s"
+msgstr ""
+
+#, c-format
+msgid "Failed to parse board details JSON: %s"
+msgstr ""
+
+msgid "Failed to read file."
+msgstr ""
+
+msgid "Failed to save AI API key to the system secret store."
+msgstr ""
+
+#, c-format
+msgid "Failed to save file: %s"
+msgstr ""
+
+msgid "Failed to save image file."
+msgstr ""
+
+msgid "Failed to start AI request for next symbol."
+msgstr ""
+
+msgid "Failed to start AI request."
+msgstr ""
+
+msgid "Failed to start serial monitor thread"
+msgstr ""
+
+msgid "Failed to write file."
+msgstr ""
+
+msgid "Failed to write to serial port"
+msgstr ""
+
+msgid "File"
+msgstr ""
+
+#, c-format
+msgid "File %s not found."
+msgstr ""
+
+msgid "File changed"
+msgstr ""
+
+msgid "File deleted"
+msgstr ""
+
+msgid ""
+"File is opened as read-only. Enable editing first if you want to save "
+"changes."
+msgstr ""
+
+msgid "File name must not contain path separators."
+msgstr ""
+
+msgid "File reloaded from disk."
+msgstr ""
+
+msgid "File with this name already exists in the filesystem."
+msgstr ""
+
+#, c-format
+msgid "File: %s"
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Filter boards..."
+msgstr ""
+
+msgid "Filter libraries..."
+msgstr ""
+
+msgid "Find"
+msgstr ""
+
+msgid "Find and Replace"
+msgstr ""
+
+msgid "Find and navigate to any symbol in the current sketch"
+msgstr ""
+
+msgid "Find symbol"
+msgstr ""
+
+msgid "Find symbol...\tCtrl-Shift-O"
+msgstr ""
+
+msgid "Fixed Y range"
+msgstr ""
+
+msgid "Fixed Y range..."
+msgstr ""
+
+msgid "Folder name:"
+msgstr ""
+
+msgid "Font"
+msgstr ""
+
+msgid "Force file_range policy (AI must inspect files before PATCH)"
+msgstr ""
+
+msgid "Format File"
+msgstr ""
+
+msgid "Format Selection"
+msgstr ""
+
+msgid "Format file"
+msgstr ""
+
+msgid "Format selection"
+msgstr ""
+
+msgid "Format the current file using clang-format."
+msgstr ""
+
+msgid "Format the selected text using clang-format."
+msgstr ""
+
+msgid "Forward\tAlt-Right"
+msgstr ""
+
+#, c-format
+msgid "Function declaration (in %s):"
+msgstr ""
+
+msgid "Function declaration cannot be empty."
+msgstr ""
+
+msgid "Function name cannot be empty."
+msgstr ""
+
+msgid "Function name is not a valid identifier."
+msgstr ""
+
+msgid "Function name:"
+msgstr ""
+
+msgid "Function or method body range is not available."
+msgstr ""
+
+#, c-format
+msgid "Function signature (in %s):"
+msgstr ""
+
+msgid "Function signature cannot be empty."
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+#, c-format
+msgid ""
+"Generate a documentation comment for the symbol %s in the following C++/"
+"Arduino code:\n"
+"\n"
+"```cpp\n"
+msgstr ""
+
+msgid "Generate documentation for Symbol"
+msgstr ""
+
+msgid "Generate from first message (no extra tokens)"
+msgstr ""
+
+msgid "Generate function"
+msgstr ""
+
+msgid "Generate function implementation..."
+msgstr ""
+
+msgid "Generate with AI from first message (uses tokens)"
+msgstr ""
+
+msgid "Git repository..."
+msgstr ""
+
+#, c-format
+msgid ""
+"Global variables use %lld bytes (%d%%) of dynamic memory, leaving %lld bytes "
+"for local variables. Maximum is %lld bytes.\n"
+msgstr ""
+
+msgid "Go forward in navigation history"
+msgstr ""
+
+msgid "Go to definition\tCtrl+Click"
+msgstr ""
+
+msgid "Go to definition (Ctrl+Click)"
+msgstr ""
+
+msgid "Go to line"
+msgstr ""
+
+msgid "Go to line\tCtrl+G"
+msgstr ""
+
+msgid "Go to line\tCtrl+L"
+msgstr ""
+
+msgid "HEX files (*.hex)|*.hex"
+msgstr ""
+
+msgid "HEX upload"
+msgstr ""
+
+msgid "HTTP API"
+msgstr ""
+
+#, c-format
+msgid ""
+"HTTP error %ld from AI endpoint. Response body:\n"
+"%s"
+msgstr ""
+
+#, c-format
+msgid "HTTP error %ld from AI endpoint: %s"
+msgstr ""
+
+msgid "HTTP request failed."
+msgstr ""
+
+msgid "HTTP request failed: "
+msgstr ""
+
+#, c-format
+msgid ""
+"Header '%s' was not found, but it looks like it belongs to an installed "
+"Arduino library.\n"
+"\n"
+"In this mode, libraries are detected from the last project build, so newly "
+"added #include directives won't be picked up until you rebuild.\n"
+"\n"
+"Rebuild will regenerate the build configuration (including "
+"compile_commands.json) and attach libraries to this sketch.\n"
+"\n"
+"Rebuild now?"
+msgstr ""
+
+msgid "Header file"
+msgstr ""
+
+msgid "Hex"
+msgstr ""
+
+msgid "Hex + ASCII"
+msgstr ""
+
+msgid "Hex output wrap width"
+msgstr ""
+
+msgid "Highlight current line:"
+msgstr ""
+
+msgid "Highlight matching braces:"
+msgstr ""
+
+msgid "Highlight symbols:"
+msgstr ""
+
+msgid ""
+"Homebrew (brew) was not found in standard locations.\n"
+"\n"
+"Please install Homebrew first (https://brew.sh/), then run:\n"
+"\n"
+"  brew install arduino-cli\n"
+"\n"
+"and finally use the 'Browse' option to select the arduino-cli binary."
+msgstr ""
+
+#, c-format
+msgid ""
+"Homebrew command failed:\n"
+"\n"
+"%s\n"
+"\n"
+"Please run this command in Terminal and then use 'Browse' to select the "
+"arduino-cli binary."
+msgstr ""
+
+msgid "Homebrew error"
+msgstr ""
+
+msgid ""
+"Homebrew seems to have installed arduino-cli, but the binary could not be "
+"located in standard paths.\n"
+"\n"
+"Please run 'brew --prefix' or 'brew --prefix arduino-cli' in Terminal\n"
+"to locate the installation and then use the 'Browse' option."
+msgstr ""
+
+msgid "Idle"
+msgstr ""
+
+msgid "Ignore"
+msgstr ""
+
+msgid "Ignore this version"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import model from JSON"
+msgstr ""
+
+msgid "Import..."
+msgstr ""
+
+msgid "Include"
+msgstr ""
+
+msgid "Indexed in package index"
+msgstr ""
+
+msgid "Info"
+msgstr ""
+
+msgid "Information"
+msgstr ""
+
+msgid "Initializing Arduino Clang completion..."
+msgstr ""
+
+msgid "Initializing UI..."
+msgstr ""
+
+msgid "Initializing..."
+msgstr ""
+
+msgid "Initiating background processes..."
+msgstr ""
+
+msgid "Inline variable"
+msgstr ""
+
+msgid "Insert an implementation stub for the selected function."
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+msgid "Install dependencies"
+msgstr ""
+
+msgid "Install dir:"
+msgstr ""
+
+msgid "Install example"
+msgstr ""
+
+msgid "Install library from Git"
+msgstr ""
+
+msgid "Install..."
+msgstr ""
+
+msgid "Installed"
+msgstr ""
+
+#, c-format
+msgid ""
+"Installed arduino-cli version is %s.\n"
+"\n"
+"This Arduino Editor requires arduino-cli version %s or newer.\n"
+"\n"
+"Please update arduino-cli and start the application again."
+msgstr ""
+
+msgid "Installed list color:"
+msgstr ""
+
+msgid "Installed version: "
+msgstr ""
+
+msgid "Installed: "
+msgstr ""
+
+msgid "Installed: yes"
+msgstr ""
+
+msgid "Installing Arduino AVR core..."
+msgstr ""
+
+msgid "Installing arduino-cli"
+msgstr ""
+
+msgid "Installing arduino-cli via Homebrew..."
+msgstr ""
+
+msgid "Installing core/board toolchain..."
+msgstr ""
+
+msgid "Installing required components..."
+msgstr ""
+
+msgid "Internal resolver"
+msgstr ""
+
+msgid "Introduce variable"
+msgstr ""
+
+msgid "Introduce variable..."
+msgstr ""
+
+msgid "Invalid JSON"
+msgstr ""
+
+msgid "Invalid JSON file."
+msgstr ""
+
+msgid "Invalid arduino-cli binary"
+msgstr ""
+
+#, c-format
+msgid "Invalid extra request JSON: %s"
+msgstr ""
+
+msgid "Invalid folder name."
+msgstr ""
+
+msgid "Invalid input"
+msgstr ""
+
+msgid "JSON files (*.json)|*.json|All files|*.*"
+msgstr ""
+
+msgid "Jump back to the previous cursor navigation location"
+msgstr ""
+
+msgid "Jump to specific line in the current file."
+msgstr ""
+
+msgid "Jump to the definition of the symbol under the cursor."
+msgstr ""
+
+msgid "Jump to the next symbol occurrence in the current file."
+msgstr ""
+
+msgid "Jump to the previous symbol occurrence in the current file."
+msgstr ""
+
+msgid "Keep buffer"
+msgstr ""
+
+msgid "Keep editor version"
+msgstr ""
+
+msgid "Keep full AI context (include all requested code and info)"
+msgstr ""
+
+msgid "Keywords #1:"
+msgstr ""
+
+msgid "Keywords #2:"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language change will take effect after restarting the application."
+msgstr ""
+
+#, c-format
+msgid "Last update: %s ago"
+msgstr ""
+
+msgid "Latest"
+msgstr ""
+
+msgid "Latest: "
+msgstr ""
+
+msgid "Legacy library (old layout)"
+msgstr ""
+
+msgid "Libraries"
+msgstr ""
+
+msgid "Library"
+msgstr ""
+
+msgid ""
+"Library && include resolution mode:\n"
+"- Internal resolver - fast, but may miss some include paths.\n"
+"- Compile-commands resolver - slower, but the most accurate."
+msgstr ""
+
+msgid "Library '"
+msgstr ""
+
+msgid "Library installation"
+msgstr ""
+
+msgid "Library manager...\tCtrl+Shift+L"
+msgstr ""
+
+msgid "Library uninstalation"
+msgstr ""
+
+#, c-format
+msgid "Library updates (%zu)..."
+msgstr ""
+
+msgid "Library updates..."
+msgstr ""
+
+msgid "Licenses"
+msgstr ""
+
+msgid "Light theme"
+msgstr ""
+
+msgid "Limit AI context to last applied change (floating window)"
+msgstr ""
+
+msgid "Line"
+msgstr ""
+
+msgid "Line ending:"
+msgstr ""
+
+msgid "Line number:"
+msgstr ""
+
+msgid "Line numbers (background):"
+msgstr ""
+
+msgid "Line numbers (text):"
+msgstr ""
+
+msgid "Line:"
+msgstr ""
+
+msgid "Loading available boards..."
+msgstr ""
+
+msgid "Loading available cores..."
+msgstr ""
+
+msgid "Loading board parameters..."
+msgstr ""
+
+msgid "Loading compile parameters..."
+msgstr ""
+
+msgid "Loading core list..."
+msgstr ""
+
+msgid "Loading installed libraries..."
+msgstr ""
+
+msgid "Loading libraries..."
+msgstr ""
+
+msgid "Locating arduino-cli binary..."
+msgstr ""
+
+msgid "Location:"
+msgstr ""
+
+msgid "Log"
+msgstr ""
+
+msgid "Looking for Homebrew (brew)..."
+msgstr ""
+
+msgid "Maintainer"
+msgstr ""
+
+msgid "Maintainer:"
+msgstr ""
+
+msgid "Maintainer: "
+msgstr ""
+
+msgid "Manage Arduino boards (cores)"
+msgstr ""
+
+msgid "Manage Arduino libraries"
+msgstr ""
+
+msgid "Maximum AI iterations:"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Missing headers"
+msgstr ""
+
+msgid "Model"
+msgstr ""
+
+msgid "Model:"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
+msgid ""
+"Multiple assignments or initializations of this variable were found.\n"
+"Inline variable currently supports only a single initialized declaration."
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name:"
+msgstr ""
+
+msgid "Navigate"
+msgstr ""
+
+msgid "Network connection timeout (seconds, 0 = no limit):"
+msgstr ""
+
+msgid "Network proxy:"
+msgstr ""
+
+msgid "New Sketch...\tCtrl+N"
+msgstr ""
+
+msgid "New file"
+msgstr ""
+
+#, c-format
+msgid "New file: %s"
+msgstr ""
+
+msgid "New folder"
+msgstr ""
+
+msgid "New model"
+msgstr ""
+
+msgid "New name cannot be empty."
+msgstr ""
+
+msgid "New name is not a valid identifier."
+msgstr ""
+
+msgid "New name:"
+msgstr ""
+
+msgid "New sketch"
+msgstr ""
+
+msgid "New sketch file can not be created!"
+msgstr ""
+
+msgid "Next symbol occurrence\tAlt+Down"
+msgstr ""
+
+msgid "No #include directives found in this file."
+msgstr ""
+
+msgid "No API key found in the system secret store or OPENAI_API_KEY."
+msgstr ""
+
+msgid "No background activity"
+msgstr ""
+
+msgid "No board selected"
+msgstr ""
+
+msgid "No changes to review."
+msgstr ""
+
+msgid "No cores (boards) available"
+msgstr ""
+
+#, c-format
+msgid ""
+"No development board is configured for this sketch.\n"
+"\n"
+"Sketch: %s\n"
+"\n"
+"You can select one from your recently used boards, or open the full board "
+"selector."
+msgstr ""
+
+msgid "No documentation comments to insert."
+msgstr ""
+
+msgid "No functions or methods found that need documentation."
+msgstr ""
+
+msgid "No identifier under the cursor."
+msgstr ""
+
+msgid "No matching occurrences to rename were found."
+msgstr ""
+
+msgid "No methods found in the current class that need documentation."
+msgstr ""
+
+msgid "No occurrences selected."
+msgstr ""
+
+msgid "No problems found."
+msgstr ""
+
+msgid "No sketch opened"
+msgstr ""
+
+msgid "No suitable type or context for documentation at the cursor."
+msgstr ""
+
+msgid "No symbol under the cursor."
+msgstr ""
+
+msgid "No symbols found."
+msgstr ""
+
+msgid "No usages of this symbol were found inside the current sketch."
+msgstr ""
+
+msgid "No usages of this symbol were found."
+msgstr ""
+
+msgid ""
+"No usages of this variable were found outside its declaration.\n"
+"Do you still want to remove the declaration?"
+msgstr ""
+
+msgid "No usages of this variable were found."
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Note:"
+msgstr ""
+
+msgid "Numbers:"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "OTA upload"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "Only compatible"
+msgstr ""
+
+msgid "Only on request"
+msgstr ""
+
+msgid "Open Library Manager"
+msgstr ""
+
+msgid "Open Serial Monitor"
+msgstr ""
+
+msgid "Open Sketch...\tCtrl+O"
+msgstr ""
+
+msgid "Open an existing Arduino sketch directory"
+msgstr ""
+
+msgid "Open clang-format style options documentation"
+msgstr ""
+
+msgid "Open configuration (cli, fonts, colors and behavior)"
+msgstr ""
+
+msgid "Open external C/C++ source files inside the IDE (when possible)"
+msgstr ""
+
+msgid "Open externally"
+msgstr ""
+
+msgid "Open file"
+msgstr ""
+
+msgid "Open in file browser"
+msgstr ""
+
+msgid "Open on GitHub"
+msgstr ""
+
+msgid "Open recent"
+msgstr ""
+
+msgid "Open sketch"
+msgstr ""
+
+msgid "Open sketches in the same window:"
+msgstr ""
+
+msgid "Open this tab to start plotting serial values."
+msgstr ""
+
+msgid "Opening sketch..."
+msgstr ""
+
+msgid "Optimize function or method"
+msgstr ""
+
+msgid "Organize includes"
+msgstr ""
+
+msgid "Organize includes..."
+msgstr ""
+
+msgid "Original"
+msgstr ""
+
+#, c-format
+msgid "Other action \"%s\" running. Please try again later."
+msgstr ""
+
+msgid ""
+"Other installed libraries depend on:\n"
+"  '"
+msgstr ""
+
+msgid "Other..."
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Output window problems / build"
+msgstr ""
+
+msgid "Output:"
+msgstr ""
+
+msgid ""
+"PNG image (*.png)|*.png|JPEG image (*.jpg;*.jpeg)|*.jpg;*.jpeg|BMP image "
+"(*.bmp)|*.bmp"
+msgstr ""
+
+msgid "Patch is no longer available."
+msgstr ""
+
+msgid "Path"
+msgstr ""
+
+msgid "Pause"
+msgstr ""
+
+msgid "Please enter valid numbers for Y min / Y max."
+msgstr ""
+
 msgid ""
 "Please explain the following C++/Arduino code snippet:\n"
 "\n"
 "```cpp\n"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1117 ../src/ard_ai.cpp:1191
+msgid "Please select a block of code to extract."
+msgstr ""
+
+msgid "Please select an expression to extract into a variable."
+msgstr ""
+
+msgid "Please select some code you want to explain."
+msgstr ""
+
+msgid "Plot"
+msgstr ""
+
+#, c-format
+msgid "Port: %s"
+msgstr ""
+
+msgid "Preparing Arduino toolchain"
+msgstr ""
+
+msgid "Preparing..."
+msgstr ""
+
+msgid "Preprocessor:"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Previous symbol occurrence\tAlt+Up"
+msgstr ""
+
+msgid "Problems"
+msgstr ""
+
+msgid "Programmer:"
+msgstr ""
+
+msgid "Project diagnostics evaluation..."
+msgstr ""
+
+msgid "Provider:"
+msgstr ""
+
+msgid "Provides includes:"
+msgstr ""
+
+msgid "R&eplace...\tCtrl+Alt+F"
+msgstr ""
+
+msgid "Read-only file"
+msgstr ""
+
+msgid "Rebuild required"
+msgstr ""
+
+msgid "Rebuilding project..."
+msgstr ""
+
+msgid "Recently used boards:"
+msgstr ""
+
+msgid "Refactor"
+msgstr ""
+
+msgid "Refresh port list"
+msgstr ""
+
+msgid "Reload"
+msgstr ""
+
+msgid "Remind me later"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Remove build cache and regenerate clang properties"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Rename failed."
+msgstr ""
+
+msgid "Rename file"
+msgstr ""
+
+msgid "Rename folder"
+msgstr ""
+
+msgid "Rename symbol"
+msgstr ""
+
+msgid "Rename symbol..."
+msgstr ""
+
+msgid "Rename the selected symbol across the project."
+msgstr ""
+
+#, c-format
+msgid "Renamed %d occurrences."
+msgstr ""
+
+msgid "Replace all usages of the variable with its initializer."
+msgstr ""
+
+msgid "Request timeout (seconds, 0 = no limit):"
+msgstr ""
+
+msgid "Reset (DTR/RTS)"
+msgstr ""
+
+msgid "Reset to defaults"
+msgstr ""
+
 msgid ""
+"Resets the connected device (DTR/RTS pulse). Same behavior as opening the "
+"serial port."
+msgstr ""
+
+msgid "Resolve after save"
+msgstr ""
+
+msgid "Resolve diagnostics delay (ms):"
+msgstr ""
+
+msgid "Resolving libraries..."
+msgstr ""
+
+msgid "Resolving missing libraries..."
+msgstr ""
+
+msgid "Resume"
+msgstr ""
+
+msgid "Review AI Changes"
+msgstr ""
+
+msgid "Right edge:"
+msgstr ""
+
+msgid "Running tasks:"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save\tCtrl+S"
+msgstr ""
+
+msgid "Save All\tCtrl+Shift+S"
+msgstr ""
+
+msgid "Save all opened files"
+msgstr ""
+
+msgid "Save all..."
+msgstr ""
+
+msgid "Save error"
+msgstr ""
+
+msgid "Save error!"
+msgstr ""
+
+msgid "Save plot"
+msgstr ""
+
+msgid "Save plot as image"
+msgstr ""
+
+msgid "Save plot as image..."
+msgstr ""
+
+msgid "Save selection..."
+msgstr ""
+
+msgid "Save the compiled sketch as a HEX file"
+msgstr ""
+
+msgid "Save the current file"
+msgstr ""
+
+msgid "Saved..."
+msgstr ""
+
+msgid "Search:"
+msgstr ""
+
+msgid "Select &All\tCtrl+A"
+msgstr ""
+
+msgid "Select HEX file"
+msgstr ""
+
+msgid "Select arduino-cli binary"
+msgstr ""
+
+msgid "Select arduino-cli executable"
+msgstr ""
+
+msgid "Select board"
+msgstr ""
+
+msgid "Select board..."
+msgstr ""
+
+msgid "Select development board"
+msgstr ""
+
+msgid "Select external program"
+msgstr ""
+
+msgid "Select library ZIP file"
+msgstr ""
+
+msgid "Select sketch directory"
+msgstr ""
+
+msgid "Select sketches directory"
+msgstr ""
+
+msgid "Selection:"
+msgstr ""
+
+#, c-format
+msgid "Serial Monitor [%s]"
+msgstr ""
+
+msgid "Serial monitor"
+msgstr ""
+
+#, c-format
+msgid "Serial monitor error: %s"
+msgstr ""
+
+msgid ""
+"Serial monitor is available only for local serial ports.\n"
 "\n"
-"```"
+"Select a serial port in the toolbar."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1123 ../src/ard_ai.cpp:1512 ../src/ard_ai.cpp:1625
-#: ../src/ard_ai.cpp:1747 ../src/ard_ai.cpp:1822 ../src/ard_ai.cpp:2125
-#: ../src/ard_ai.cpp:2249 ../src/ard_ai.cpp:4416 ../src/ard_ai.cpp:4430
-msgid "Failed to start AI request."
+msgid "Serial port changed to "
 msgstr ""
 
-#: ../src/ard_ai.cpp:1174
+msgid "Serial port closed"
+msgstr ""
+
+msgid "Serial port handle invalid"
+msgstr ""
+
+msgid "Serial port is not set. Cannot upload HEX file.\n"
+msgstr ""
+
+msgid "Serial port is not set. Cannot upload sketch.\n"
+msgstr ""
+
+msgid "Serial ports refreshed."
+msgstr ""
+
+#, c-format
+msgid "Serial read error (Win): %lu"
+msgstr ""
+
+#, c-format
+msgid "Serial read error: %d"
+msgstr ""
+
+#, c-format
+msgid "Serial select error: %d"
+msgstr ""
+
+msgid "Session title:"
+msgstr ""
+
+msgid "Set how many bytes are shown per line in the hex view."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings..."
+msgstr ""
+
+msgid "Setup..."
+msgstr ""
+
+msgid "Show AI chat panel"
+msgstr ""
+
+msgid "Show browser for Sketch directory"
+msgstr ""
+
+msgid "Show diagnostics only for sketch files"
+msgstr ""
+
+msgid "Show full file"
+msgstr ""
+
+msgid "Show line numbers:"
+msgstr ""
+
+msgid ""
+"Show only libraries compatible with the currently selected board (FQBN)."
+msgstr ""
+
+msgid "Show resource usage after successful build"
+msgstr ""
+
+msgid "Show right edge:"
+msgstr ""
+
+msgid "Show symbol occurrences\tShift+F12"
+msgstr ""
+
+msgid "Show symbols tree for current editor"
+msgstr ""
+
+msgid "Show timestamps"
+msgstr ""
+
+msgid "Show whitespace:"
+msgstr ""
+
+msgid "Shows list of all project-wide symbol occurrences."
+msgstr ""
+
+msgid "Shows serial monitor of connected board"
+msgstr ""
+
+msgid "Sketch browser"
+msgstr ""
+
+msgid "Sketch files"
+msgstr ""
+
+msgid "Sketch name cannot be empty."
+msgstr ""
+
+msgid "Sketch name must not contain path separators."
+msgstr ""
+
+msgid "Sketch name:"
+msgstr ""
+
+#, c-format
+msgid ""
+"Sketch uses %lld bytes (%d%%) of program storage space. Maximum is %lld "
+"bytes.\n"
+msgstr ""
+
+msgid "Sketches"
+msgstr ""
+
+msgid "Sketches directory is not known."
+msgstr ""
+
+msgid "Sketches directory:"
+msgstr ""
+
+msgid "Solve error with AI"
+msgstr ""
+
+msgid "Some files couldn't be saved."
+msgstr ""
+
+msgid ""
+"Some files have unsaved changes.\n"
+"Do you want to save them before exiting?"
+msgstr ""
+
+msgid "Sort #include directives"
+msgstr ""
+
+msgid ""
+"Sorts includes so that system headers come first, followed by user headers.\n"
+"Within each group, items are ordered alphabetically."
+msgstr ""
+
+msgid "Sources contains compilation errors."
+msgstr ""
+
+msgid "Starting installation..."
+msgstr ""
+
+msgid "Stop"
+msgstr ""
+
+msgid "Store AI chat sessions inside the sketch folder"
+msgstr ""
+
+msgid "Strict"
+msgstr ""
+
+msgid "Strings:"
+msgstr ""
+
+msgid "Switch AI model"
+msgstr ""
+
+msgid "Symbol highlight:"
+msgstr ""
+
+msgid "Symbol is declared outside of sketch directory."
+msgstr ""
+
+msgid "Symbols"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid ""
+"System keyring (Secret Service) is not available in this session.\n"
+"\n"
+"The API key will NOT be saved and you will have to enter it again next "
+"time.\n"
+"\n"
+"Tip: On Linux/Raspberry Pi this usually means there is no DBus session "
+"(DBUS_SESSION_BUS_ADDRESS is missing) or no secret-service provider is "
+"running."
+msgstr ""
+
+msgid "System language"
+msgstr ""
+
+msgid "Tab width:"
+msgstr ""
+
+msgid "Target sketch directory already exists:\n"
+msgstr ""
+
+msgid "Terminate current process"
+msgstr ""
+
+msgid "Test"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "Text files (*.txt)|*.txt|Log files (*.log)|*.log|All files (*.*)|*.*"
+msgstr ""
+
+msgid "Text:"
+msgstr ""
+
+msgid ""
+"Thank you for trying Arduino Editor!\n"
+"\n"
+"It looks like this is your first time running the application.\n"
+"\n"
+"You can now either:\n"
+" - Open an existing Arduino sketch directory, or\n"
+" - Create a new sketch in your sketchbook folder.\n"
+"\n"
+"What would you like to do?"
+msgstr ""
+
+#, c-format
+msgid ""
+"The %s file %s does not exist.\n"
+"Do you want to create it?"
+msgstr ""
+
+msgid "The API key is stored using the system's secure keychain."
+msgstr ""
+
+msgid "The compiled HEX file could not be found."
+msgstr ""
+
+msgid ""
+"The file has unsaved changes.\n"
+"Do you really want to delete it?"
+msgstr ""
+
+msgid "The file in the editor is modified. Do you want to save the file?"
+msgstr ""
+
+msgid ""
+"The file was deleted outside of Arduino Editor.\n"
+"Do you want to keep your unsaved buffer open?"
+msgstr ""
+
+msgid ""
+"The file was modified outside of Arduino Editor.\n"
+"Do you want to reload it from disk?"
+msgstr ""
+
+msgid ""
+"The following #include directives are considered unused and are selected for "
+"removal.\n"
+"Uncheck any includes you want to KEEP. Includes that remain unchecked will "
+"stay unchanged."
+msgstr ""
+
+msgid ""
+"The following missing headers are claimed to be provided by Arduino "
+"libraries:\n"
+"\n"
+msgstr ""
+
+msgid ""
+"The selected file does not appear to be a valid arduino-cli binary.\n"
+"\n"
+"Do you want to try selecting a different file?"
+msgstr ""
+
+msgid ""
+"The selected libraries have missing dependencies:\n"
+"\n"
+msgstr ""
+
+msgid "The selected text is empty or whitespace only."
+msgstr ""
+
+msgid ""
+"The selection contains only whitespace. Please select a valid block of code."
+msgstr ""
+
+msgid ""
+"The selection contains only whitespace. Please select a valid expression."
+msgstr ""
+
+msgid "The specified arduino-cli is invalid. It may be missing or outdated."
+msgstr ""
+
+msgid "The symbol under the cursor does not look like a function."
+msgstr ""
+
+msgid "The symbol under the cursor is not a valid variable."
+msgstr ""
+
+msgid "The text under the cursor is not a valid identifier."
+msgstr ""
+
+msgid "The variable does not have an initializer."
+msgstr ""
+
+msgid ""
+"These options are used only when the sketch does NOT contain .clang-format "
+"or _clang-format."
+msgstr ""
+
+msgid "This AI action is available only for HTTP API providers."
+msgstr ""
+
+msgid "This endpoint requires an API key"
+msgstr ""
+
+msgid ""
+"This refactoring can only be used in a C/C++ source file (.cpp, .c, ...)."
+msgstr ""
+
+msgid ""
+"This refactoring currently supports only local variables declared inside a "
+"function."
+msgstr ""
+
+msgid "This symbol is already documented."
+msgstr ""
+
+msgid ""
+"This variable is used in another file.\n"
+"Inline variable currently supports only variables used in a single file."
+msgstr ""
+
+msgid ""
+"This will replace your current Custom warning flags with the selected "
+"preset.\n"
+"Do you want to continue?"
+msgstr ""
+
+msgid "Toolchain setup was cancelled."
+msgstr ""
+
+msgid "Topic:"
+msgstr ""
+
+msgid "Translation unit"
+msgstr ""
+
+msgid "Type:"
+msgstr ""
+
+msgid "Type: "
+msgstr ""
+
+msgid "URL"
+msgstr ""
+
+msgid "Unable to analyze includes for this file."
+msgstr ""
+
+msgid "Unable to analyze the selected block."
+msgstr ""
+
+msgid "Unable to build function signature."
+msgstr ""
+
+msgid ""
+"Unable to check installed Arduino cores (arduino-cli core list failed).\n"
+"\n"
+"Do you want Arduino Editor to run the initial setup now?\n"
+"(Update core index + install Arduino AVR core + update library index)"
+msgstr ""
+
+msgid "Unable to collect variable occurrences from the code model."
+msgstr ""
+
+msgid "Unable to create bitmap for export."
+msgstr ""
+
+msgid "Unable to create graphics context for export."
+msgstr ""
+
+#, c-format
+msgid "Unable to load file %s."
+msgstr ""
+
+msgid ""
+"Unable to locate a simple initialized declaration for this variable.\n"
+"Expected something like \"auto name = expr;\"."
+msgstr ""
+
+msgid "Unable to locate or create a header file for this source file."
+msgstr ""
+
+#, c-format
+msgid "Unable to save file %s."
+msgstr ""
+
+#, c-format
+msgid ""
+"Unable to save the compiled HEX file to:\n"
+"%s"
+msgstr ""
+
+msgid "Uninstall"
+msgstr ""
+
+msgid "Uninstall core"
+msgstr ""
+
+msgid "Uninstall library"
+msgstr ""
+
+msgid "Unknown AI error."
+msgstr ""
+
+msgid "Unsupported arduino-cli version"
+msgstr ""
+
+msgid "Updatable"
+msgstr ""
+
+msgid "Updatable list color:"
+msgstr ""
+
+msgid "Update available"
+msgstr ""
+
+#, c-format
+msgid "Update check failed (HTTP %ld)."
+msgstr ""
+
+#, c-format
+msgid ""
+"Update check failed:\n"
+"\n"
+"%s"
+msgstr ""
+
+msgid "Update check failed: unexpected response format."
+msgstr ""
+
+msgid "Update index"
+msgstr ""
+
+msgid "Update library index"
+msgstr ""
+
+msgid "Updates"
+msgstr ""
+
+#, c-format
+msgid "Updates: %zu boards"
+msgstr ""
+
+#, c-format
+msgid "Updates: %zu libraries"
+msgstr ""
+
+#, c-format
+msgid "Updates: %zu libs and %zu boards"
+msgstr ""
+
+msgid "Updating board..."
+msgstr ""
+
+msgid "Updating core index..."
+msgstr ""
+
+msgid "Updating library index..."
+msgstr ""
+
+msgid "Upload"
+msgstr ""
+
+msgid "Upload\tCtrl+U"
+msgstr ""
+
+msgid "Upload HEX file to the connected board using arduino-cli"
+msgstr ""
+
+msgid "Upload HEX file..."
+msgstr ""
+
+msgid "Upload sketch (Ctrl+U)"
+msgstr ""
+
+msgid "Upload sketch using arduino-cli"
+msgstr ""
+
+msgid "Uploading HEX file..."
+msgstr ""
+
+msgid "Uploading project..."
+msgstr ""
+
+msgid "Use date only (no summarization)"
+msgstr ""
+
+msgid "Use selected"
+msgstr ""
+
+msgid "Use tabs (instead of spaces):"
+msgstr ""
+
+msgid "User interface language:"
+msgstr ""
+
+msgid "Validation"
+msgstr ""
+
+msgid "Variable name cannot be empty."
+msgstr ""
+
+msgid "Variable name is not a valid identifier."
+msgstr ""
+
+msgid "Variable name:"
+msgstr ""
+
+msgid "Verifying arduino-cli..."
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Version "
+msgstr ""
+
+#, c-format
+msgid "Version %s"
+msgstr ""
+
+msgid "Version: "
+msgstr ""
+
+msgid "View && layout"
+msgstr ""
+
+msgid "Visible time window (seconds)"
+msgstr ""
+
+msgid "Warning"
+msgstr ""
+
+msgid "Warning:"
+msgstr ""
+
+msgid ""
+"Warnings mode:\n"
+"- Off - disables compiler warnings (equivalent to -w).\n"
+"- Default - uses Clang's default warning set.\n"
+"- Arduino-like - enables a practical set of warnings for typical Arduino "
+"sketches.\n"
+"- Strict - enables a very strict warning set (-Wall, -Wextra, -Wpedantic, "
+"etc.)."
+msgstr ""
+
+msgid "Website:"
+msgstr ""
+
+msgid "Welcome to Arduino Editor"
+msgstr ""
+
+msgid ""
+"When enabled, diagnostics are shown only for files in the current sketch. "
+"When disabled, all diagnostics reported by Clang are shown, including those "
+"from libraries and the toolchain."
+msgstr ""
+
+msgid ""
+"When enabled, opening a sketch will reuse this window and close the "
+"currently open sketch. When disabled, each sketch opens in a new editor "
+"window (like Arduino IDE)."
+msgstr ""
+
+msgid ""
+"When enabled, the IDE may save the AI conversation transcript (including "
+"code snippets)\n"
+"into a hidden subfolder inside the current sketch. This helps you continue "
+"where you\n"
+"left off, but may store sensitive data (API keys, passwords, proprietary "
+"code, ...).\n"
+"Enable only if you understand the risks."
+msgstr ""
+
+msgid ""
+"When this option is disabled, the following command is used to open C/C++ "
+"source files that are outside the current sketch/project.\n"
+"Use %s as a placeholder for the file path, and %l for the line number.\n"
+"All other file types will be opened with the system's default application."
+msgstr ""
+
+msgid "While writing"
+msgstr ""
+
+msgid "Whitespace:"
+msgstr ""
+
+msgid "Whole project"
+msgstr ""
+
+msgid "Word wrap:"
+msgstr ""
+
+msgid "Wrap width..."
+msgstr ""
+
+msgid "Y max:"
+msgstr ""
+
+msgid "Y min:"
+msgstr ""
+
+msgid "You"
+msgstr ""
+
+msgid ""
+"You are an expert Arduino/C++ assistant integrated into an IDE. Explain the "
+"selected code snippet in a clear and concise way. Focus on what it does, "
+"important details, side-effects and possible pitfalls. Answer in English."
+msgstr ""
+
 msgid ""
 "You are an expert C++/Arduino assistant integrated into an IDE.\n"
 "You will receive:\n"
@@ -527,557 +3251,35 @@ msgid ""
 "- Do not add any text outside the comment block."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1188
 #, c-format
-msgid ""
-"Generate a documentation comment for the symbol %s in the following C++/"
-"Arduino code:\n"
-"\n"
-"```cpp\n"
+msgid "You are running the latest version (%s)."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1222
-msgid "This symbol is already documented."
+msgid "ZIP archives (*.zip)|*.zip|All files (*.*)|*.*"
 msgstr ""
 
-#: ../src/ard_ai.cpp:1222 ../src/ard_ai.cpp:1231 ../src/ard_ai.cpp:1241
-#: ../src/ard_ai.cpp:1303 ../src/ard_ai.cpp:1385 ../src/ard_ai.cpp:1441
-#: ../src/ard_ai.cpp:1502 ../src/ard_ai.cpp:1513 ../src/ard_ai.cpp:1541
-#: ../src/ard_ai.cpp:1552 ../src/ard_ai.cpp:1561 ../src/ard_ai.cpp:1616
-#: ../src/ard_ai.cpp:1626 ../src/ard_ai.cpp:4137 ../src/ard_ai.cpp:4210
-#: ../src/ard_ai.cpp:4236
-msgid "AI generate documentation"
+msgid "Zip file..."
 msgstr ""
 
-#: ../src/ard_ai.cpp:1230 ../src/ard_ai.cpp:1540 ../src/ard_ai.cpp:1665
-#: ../src/ard_refactor.cpp:656 ../src/ard_refactor.cpp:915
-#: ../src/ard_refactor.cpp:1127
-msgid "No symbol under the cursor."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1240
-msgid "No suitable type or context for documentation at the cursor."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1302
-msgid "No documentation comments to insert."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1381
-#, c-format
-msgid ""
-"Documentation was generated, but no suitable insertion points were found "
-"(%zu symbol(s))."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1438
-#, c-format
-msgid "Documentation generated for %zu symbol(s)."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1501
-msgid "No functions or methods found that need documentation."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1551
-msgid "Cursor is not on a class or struct declaration."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1560
-msgid "Class body range is not available."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1615
-msgid "No methods found in the current class that need documentation."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1666 ../src/ard_ai.cpp:1682 ../src/ard_ai.cpp:1691
-#: ../src/ard_ai.cpp:1748 ../src/ard_ai.cpp:4242
-msgid "AI optimize function or method"
-msgstr ""
-
-#: ../src/ard_ai.cpp:1681
-msgid "Cursor is not on a function or method declaration."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1690
-msgid "Function or method body range is not available."
-msgstr ""
-
-#: ../src/ard_ai.cpp:1823 ../src/ard_ai.cpp:4216 ../src/ard_ai.cpp:4416
-#: ../src/ard_ai.cpp:4430
-msgid "AI solve project errors"
-msgstr ""
-
-#: ../src/ard_ai.cpp:1886
-msgid "please "
-msgstr ""
-
-#: ../src/ard_ai.cpp:1888
-msgid "pls "
-msgstr ""
-
-#: ../src/ard_ai.cpp:2126 ../src/ard_ai.cpp:2250 ../src/ard_ai.cpp:4228
-msgid "AI interactive chat"
-msgstr ""
-
-#: ../src/ard_ai.cpp:2399
-msgid ""
-"(Loaded previous session context.)\n"
-"\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:2547
-#, c-format
-msgid ""
-"\n"
-"\n"
-"<patch into file %s (%d-%d)>\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:2554
-#, c-format
-msgid ""
-"\n"
-"\n"
-"<info with type %s requested>\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:3516
-msgid ""
-"\n"
-"\n"
-"<patch rejected: file_range required>\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:3532
-msgid ""
-"AI reached the maximum number of iterations.\n"
-"\t\n"
-"Do you want to continue?"
-msgstr ""
-
-#: ../src/ard_ai.cpp:3537
-msgid "Continue"
-msgstr ""
-
-#: ../src/ard_ai.cpp:3537
-msgid "Stop"
-msgstr ""
-
-#: ../src/ard_ai.cpp:3545
-msgid "AI reached the maximum number of iterations."
-msgstr ""
-
-#: ../src/ard_ai.cpp:3839
-msgid "AI patch does not apply to the current file."
-msgstr ""
-
-#: ../src/ard_ai.cpp:3875
-#, c-format
-msgid "<info with type %s requested>\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4110
-msgid "AI finished without a clean patch."
-msgstr ""
-
-#: ../src/ard_ai.cpp:4136
-msgid "Failed to start AI request for next symbol."
-msgstr ""
-
-#: ../src/ard_ai.cpp:4194
-msgid "Unknown AI error."
-msgstr ""
-
-#: ../src/ard_ai.cpp:4203 ../src/ard_ai.cpp:4209 ../src/ard_ai.cpp:4215
-#: ../src/ard_ai.cpp:4227 ../src/ard_ai.cpp:4235 ../src/ard_ai.cpp:4241
-#: ../src/ard_ai.cpp:4248
-msgid "AI request failed:\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4311
-msgid ""
-"\n"
-"\n"
-"<patch rejected>"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4335
-msgid "New sketch file can not be created!"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4344
-#, c-format
-msgid ""
-"\n"
-"\n"
-"<patch applied into file %s>\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4405
-msgid "<IDE forced error solving>"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4735
-#, c-format
-msgid ""
-"\n"
-"\n"
-"**AI changes are available, but diagnostics still report errors.**\n"
-"\n"
-"[Review & apply AI changes...](ai://review_patch/%s)\n"
-msgstr ""
-
-#: ../src/ard_ai.cpp:4755
-msgid "Patch is no longer available."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:61
-msgid "AI model"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:92
-msgid "Name:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:96
-msgid "Provider:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:98
-msgid "HTTP API"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:99
-msgid "CLI process"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:104
-msgid "Endpoint URL:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:108
-msgid "CLI path:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:112
-msgid "CLI arguments:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:116
-msgid "Model:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:120
-msgid "Maximum AI iterations:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:126
-msgid "Request timeout (seconds, 0 = no limit):"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:133
-msgid "Force file_range policy (AI must inspect files before PATCH)"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:137
-msgid "Keep full AI context (include all requested code and info)"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:141
-msgid "Limit AI context to last applied change (floating window)"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:146
-msgid "Authentication"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:147
-msgid "This endpoint requires an API key"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:152
-msgid "API key:"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:157
-msgid "Clear stored key"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:163
-msgid "The API key is stored using the system's secure keychain."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:169
-msgid "Extra request JSON"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:193 ../src/ard_ed_frm.cpp:4325
-msgid "Delete"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:194
-msgid "Export..."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:195
-msgid "Test"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:203 ../src/ard_boptdlg.cpp:76
-#: ../src/ard_fmtdlg.cpp:187 ../src/utils.cpp:1017
-msgid "OK"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:204 ../src/ard_boptdlg.cpp:77
-#: ../src/ard_diff.cpp:120 ../src/ard_ed_frm.cpp:2699 ../src/ard_fmtdlg.cpp:188
-#: ../src/utils.cpp:1018
-msgid "Cancel"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:291
-msgid "A key is already stored. Leave empty to keep it."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:293
-msgid "Enter your API key (will be stored securely)."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:334
-msgid "Export model to JSON"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:335 ../src/ard_setdlg.cpp:1895
-msgid "JSON files (*.json)|*.json|All files|*.*"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:341
-msgid "Failed to write file."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:341
-msgid "Export"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:356 ../src/ard_aimdldlg.cpp:481
-msgid "Invalid JSON"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:386 ../src/ard_aimdldlg.cpp:391
-#: ../src/ard_aimdldlg.cpp:413 ../src/ard_aimdldlg.cpp:492
-#: ../src/ard_aimdldlg.cpp:496
-msgid "Validation"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:391 ../src/ard_aimdldlg.cpp:496
-msgid "Endpoint URL is empty."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:413
-msgid ""
-"API key is required for this endpoint (no key provided and none stored)."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:457
-msgid "Connection test succeeded."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:457 ../src/ard_aimdldlg.cpp:459
-msgid "AI Test"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:459
-msgid "Connection test failed."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:526
-msgid ""
-"System keyring (Secret Service) is not available in this session.\n"
-"\n"
-"The API key will NOT be saved and you will have to enter it again next "
-"time.\n"
-"\n"
-"Tip: On Linux/Raspberry Pi this usually means there is no DBus session "
-"(DBUS_SESSION_BUS_ADDRESS is missing) or no secret-service provider is "
-"running."
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:530
-msgid "API key not saved"
-msgstr ""
-
-#: ../src/ard_aimdldlg.cpp:568
-msgid "Failed to save AI API key to the system secret store."
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:121
-msgid ""
-"AI chat ready.\n"
-"You can ask coding questions or request refactoring.\n"
-"\n"
-"The chat has access to all sketch files.\n"
-"It may request files, propose modifications as patches,\n"
-"and - with your confirmation - create new files.\n"
-"\n"
-"Type your message and press Enter to send.\n"
-"(Shift+Enter inserts a new line.)"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:182
-msgid "Switch AI model"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:362
-msgid "(no saved sessions)"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:548
-msgid "[AI] Failed to load saved session."
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:607 ../src/ard_aipnl.cpp:896
-msgid "AI model thinking..."
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:724
-msgid "[AI] Interactive actions are not available."
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:739
-msgid "[AI] Failed to start interactive chat request."
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:763
-#, c-format
-msgid "%s (in: %lld, out: %lld, tot: %lld) tokens"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:769
-#, c-format
-msgid "%s (in: %lld, out: %lld, tot: %lld) tokens, %d calls"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:820
-msgid "[AI ERROR] Unknown error"
-msgstr ""
-
-#: ../src/ard_aipnl.cpp:822
 #, c-format
 msgid "[AI ERROR] %s"
 msgstr ""
 
-#: ../src/ard_boptdlg.cpp:52
-msgid "<unknown>"
+msgid "[AI ERROR] Unknown error"
 msgstr ""
 
-#: ../src/ard_borsel.cpp:40
-msgid "Select board"
+msgid "[AI] Failed to load saved session."
 msgstr ""
 
-#: ../src/ard_borsel.cpp:163 ../src/ard_borsel.cpp:445
-#: ../src/ard_finsymdlg.cpp:46 ../src/ard_libman.cpp:177
-msgid "Name"
+msgid "[AI] Failed to start interactive chat request."
 msgstr ""
 
-#: ../src/ard_borsel.cpp:169 ../src/ard_borsel.cpp:450
-msgid "Board"
+msgid "[AI] Interactive actions are not available."
 msgstr ""
 
-#: ../src/ard_borsel.cpp:183
-msgid "Filter boards..."
+msgid "arduino-cli build diagnostics"
 msgstr ""
 
-#: ../src/ard_borsel.cpp:198
-msgid "Programmer:"
-msgstr ""
-
-#: ../src/ard_borsel.cpp:222
-msgid "Maintainer:"
-msgstr ""
-
-#: ../src/ard_borsel.cpp:225
-msgid "Website:"
-msgstr ""
-
-#: ../src/ard_borsel.cpp:228
-msgid "Email:"
-msgstr ""
-
-#: ../src/ard_borsel.cpp:562
-msgid "<loading programmers...>"
-msgstr ""
-
-#: ../src/ard_borsel.cpp:596
-msgid "<default>"
-msgstr ""
-
-#: ../src/ard_cc.cpp:3058
-msgid ""
-"\n"
-"Declaration:"
-msgstr ""
-
-#: ../src/ard_cli.cpp:2376
-#, c-format
-msgid "Failed to parse board details JSON: %s"
-msgstr ""
-
-#: ../src/ard_cli.cpp:3357
-msgid "Serial port is not set. Cannot upload sketch.\n"
-msgstr ""
-
-#: ../src/ard_cli.cpp:3395
-msgid "Board (FQBN) is not set. Cannot upload HEX file.\n"
-msgstr ""
-
-#: ../src/ard_cli.cpp:3403
-msgid "Serial port is not set. Cannot upload HEX file.\n"
-msgstr ""
-
-#: ../src/ard_clidiag.cpp:57 ../src/ard_coreinfo.cpp:237
-#: ../src/ard_coreman.cpp:160 ../src/ard_ed_frm.cpp:975
-#: ../src/ard_libinfo.cpp:359 ../src/ard_libman.cpp:201
-msgid "Close"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:89
-msgid "Checking installed cores..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:127
-msgid ""
-"Unable to check installed Arduino cores (arduino-cli core list failed).\n"
-"\n"
-"Do you want Arduino Editor to run the initial setup now?\n"
-"(Update core index + install Arduino AVR core + update library index)"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:130
-msgid "Arduino toolchain setup"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:180 ../src/ard_cliinst.cpp:286
-msgid "Preparing Arduino toolchain"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:181 ../src/ard_cliinst.cpp:490
-#: ../src/ard_cliinst.cpp:588 ../src/ard_cliinst.cpp:691
-#: ../src/ard_ed_frm.cpp:1969
-msgid "Preparing..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:227 ../src/ard_cliinst.cpp:250
-#: ../src/ard_cliinst.cpp:257 ../src/ard_cliinst.cpp:264
-msgid "Toolchain setup was cancelled."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:227 ../src/ard_cliinst.cpp:250
-#: ../src/ard_cliinst.cpp:257 ../src/ard_cliinst.cpp:264
-msgid "Cancelled"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:239
 #, c-format
 msgid ""
 "arduino-cli command failed while %s:\n"
@@ -1088,48 +3290,31 @@ msgid ""
 "%s"
 msgstr ""
 
-#: ../src/ard_cliinst.cpp:241
+msgid "arduino-cli executable (*.exe)|*.exe|All files (*.*)|*.*"
+msgstr ""
+
+msgid "arduino-cli executable:"
+msgstr ""
+
+msgid "arduino-cli install"
+msgstr ""
+
+msgid "arduino-cli missing"
+msgstr ""
+
+msgid "arduino-cli not found"
+msgstr ""
+
 msgid "arduino-cli setup error"
 msgstr ""
 
-#: ../src/ard_cliinst.cpp:249
-msgid "Updating core index..."
+msgid ""
+"arduino-cli was downloaded, but it does not appear to be a valid arduino-cli "
+"binary.\n"
+"\n"
+"Please install arduino-cli manually or select the binary manually."
 msgstr ""
 
-#: ../src/ard_cliinst.cpp:253
-msgid "updating core index"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:256
-msgid "Installing Arduino AVR core..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:260
-msgid "installing Arduino AVR core"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:263
-msgid "Updating library index..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:267
-msgid "updating library index"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:270 ../src/ard_cliinst.cpp:576
-#: ../src/ard_cliinst.cpp:679 ../src/ard_cliinst.cpp:772
-msgid "Done."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:287
-msgid "Installing required components..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:292
-msgid "Starting installation..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:314
 msgid ""
 "arduino-cli was not found.\n"
 "\n"
@@ -1142,3253 +3327,76 @@ msgid ""
 "How do you want to proceed?"
 msgstr ""
 
-#: ../src/ard_cliinst.cpp:321
-msgid "arduino-cli missing"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:324 ../src/ard_coreman.cpp:520
-#: ../src/ard_libman.cpp:689
-msgid "Install"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:324
-msgid "Browse"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:324 ../src/ard_ed_frm.cpp:2923 ../src/main.cpp:412
-msgid "Exit"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:352
 msgid ""
-"arduino-cli was downloaded, but it does not appear to be a valid arduino-cli "
-"binary.\n"
-"\n"
-"Please install arduino-cli manually or select the binary manually."
+"arduino-cli.exe|arduino-cli.exe|Executable files (*.exe)|*.exe|All files "
+"(*.*)|*.*"
 msgstr ""
 
-#: ../src/ard_cliinst.cpp:355 ../src/ard_cliinst.cpp:408
-msgid "Invalid arduino-cli binary"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:365 ../src/ard_setdlg.cpp:1047
-msgid "Select arduino-cli executable"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:367
-msgid "Select arduino-cli binary"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:376
-msgid "arduino-cli executable (*.exe)|*.exe|All files (*.*)|*.*"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:378 ../src/ard_setdlg.cpp:2447
-msgid "All files (*)|*"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:406
-msgid ""
-"The selected file does not appear to be a valid arduino-cli binary.\n"
-"\n"
-"Do you want to try selecting a different file?"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:425
-msgid ""
-"Arduino Editor cannot run without arduino-cli.\n"
-"\n"
-"Please install arduino-cli and restart the application."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:427 ../src/ard_cliinst.cpp:674
-#: ../src/ard_cliinst.cpp:760
-msgid "arduino-cli not found"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:440
-#, c-format
-msgid ""
-"Installed arduino-cli version is %s.\n"
-"\n"
-"This Arduino Editor requires arduino-cli version %s or newer.\n"
-"\n"
-"Please update arduino-cli and start the application again."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:446
-msgid "Unsupported arduino-cli version"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:475
-msgid ""
-"Automatic arduino-cli installation is not supported on this platform.\n"
-"\n"
-"Please install arduino-cli manually and restart the application."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:477 ../src/ard_cliinst.cpp:617
-msgid "arduino-cli install"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:489 ../src/ard_cliinst.cpp:587
-#: ../src/ard_cliinst.cpp:690
-msgid "Installing arduino-cli"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:502 ../src/ard_cliinst.cpp:702
-msgid ""
-"Cannot determine application directory.\n"
-"Please install arduino-cli manually."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:518 ../src/ard_cliinst.cpp:716
-msgid "Downloading arduino-cli..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:528 ../src/ard_cliinst.cpp:727
-msgid ""
-"Downloading arduino-cli failed.\n"
-"\n"
-"Command was:\n"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:529 ../src/ard_cliinst.cpp:728
-msgid "Download error"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:537 ../src/ard_cliinst.cpp:735
-msgid "Extracting arduino-cli..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:545 ../src/ard_cliinst.cpp:744
-msgid ""
-"Extracting arduino-cli failed.\n"
-"\n"
-"Command was:\n"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:546 ../src/ard_cliinst.cpp:745
-msgid "Extraction error"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:554 ../src/ard_cliinst.cpp:752
-msgid "Verifying arduino-cli..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:560 ../src/ard_cliinst.cpp:759
-msgid "After extraction, the arduino-cli executable was not found at:\n"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:593
-msgid "Looking for Homebrew (brew)..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:613
-msgid ""
-"Homebrew (brew) was not found in standard locations.\n"
-"\n"
-"Please install Homebrew first (https://brew.sh/), then run:\n"
-"\n"
-"  brew install arduino-cli\n"
-"\n"
-"and finally use the 'Browse' option to select the arduino-cli binary."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:623
-msgid "Installing arduino-cli via Homebrew..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:632
-#, c-format
-msgid ""
-"Homebrew command failed:\n"
-"\n"
-"%s\n"
-"\n"
-"Please run this command in Terminal and then use 'Browse' to select the "
-"arduino-cli binary."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:636
-msgid "Homebrew error"
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:642
-msgid "Locating arduino-cli binary..."
-msgstr ""
-
-#: ../src/ard_cliinst.cpp:670
-msgid ""
-"Homebrew seems to have installed arduino-cli, but the binary could not be "
-"located in standard paths.\n"
-"\n"
-"Please run 'brew --prefix' or 'brew --prefix arduino-cli' in Terminal\n"
-"to locate the installation and then use the 'Browse' option."
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:58
-msgid "Latest: "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:63
-msgid "Installed: "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:76 ../src/ard_libinfo.cpp:118
-msgid "Maintainer: "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:79
-msgid "Email: "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:91 ../src/ard_libinfo.cpp:126
-msgid "Type: "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:97
-msgid "Indexed in package index"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:115
-msgid "Available versions:\n"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:126
-msgid "installed"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:128
-msgid ", latest"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:130
-msgid "latest"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:142
-msgid "Boards:\n"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:146
-msgid "Version "
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:174 ../src/ard_examples.cpp:608
-#: ../src/ard_libinfo.cpp:296
-msgid "Install..."
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:185 ../src/ard_coreman.cpp:509
-#: ../src/ard_libinfo.cpp:307 ../src/ard_libman.cpp:678
-msgid "Latest"
-msgstr ""
-
-#: ../src/ard_coreinfo.cpp:220 ../src/ard_coreman.cpp:525
-#: ../src/ard_libinfo.cpp:342 ../src/ard_libman.cpp:702
-msgid "Uninstall"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:53
-msgid "Arduino Cores"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:107 ../src/ard_libman.cpp:142
-msgid "Type:"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:110 ../src/ard_coreman.cpp:195
-#: ../src/ard_coreman.cpp:363 ../src/ard_coreman.cpp:466
-#: ../src/ard_ed_frm.cpp:1902 ../src/ard_ed_frm.cpp:2462
-#: ../src/ard_ed_frm.cpp:2551 ../src/ard_ed_frm.cpp:5056
-#: ../src/ard_libman.cpp:145 ../src/ard_libman.cpp:264
-#: ../src/ard_libman.cpp:461 ../src/ard_libman.cpp:626
-msgid "All"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:111 ../src/ard_coreman.cpp:371
-#: ../src/ard_libman.cpp:146 ../src/ard_libman.cpp:481
-msgid "Updatable"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:112 ../src/ard_coreman.cpp:138
-#: ../src/ard_coreman.cpp:368 ../src/ard_libman.cpp:147
-#: ../src/ard_libman.cpp:180 ../src/ard_libman.cpp:476
-msgid "Installed"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:118 ../src/ard_libman.cpp:158
-msgid "Search:"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:121
-msgid "id / maintainer / board / website"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:136
-msgid "Core"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:137 ../src/ard_examples.cpp:122
-#: ../src/ard_libman.cpp:179
-msgid "Version"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:139 ../src/ard_examples.cpp:123
-#: ../src/ard_libman.cpp:181
-msgid "Maintainer"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:140
-msgid "Boards"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:155
-msgid "Update index"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:180
-msgid "No cores (boards) available"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:655
-msgid "Installing core/board toolchain..."
-msgstr ""
-
-#: ../src/ard_coreman.cpp:665
-msgid "Do you really want to uninstall core:\n"
-msgstr ""
-
-#: ../src/ard_coreman.cpp:668
-msgid "installed "
-msgstr ""
-
-#: ../src/ard_coreman.cpp:672
-msgid "Uninstall core"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:40 ../src/ard_finsymdlg.cpp:47
-#: ../src/ard_renamedlg.cpp:146
-msgid "File"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:41 ../src/ard_finsymdlg.cpp:48
-#: ../src/ard_orginc.cpp:57 ../src/ard_renamedlg.cpp:147
-msgid "Line"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:42 ../src/ard_renamedlg.cpp:148
-msgid "Column"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:43 ../src/ard_mdwidget.cpp:146
-msgid "Message"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:416
-msgid "Copy problem"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:417
-msgid "Copy all problems"
-msgstr ""
-
-#: ../src/ard_diagview.cpp:421
-msgid "Solve error with AI"
-msgstr ""
-
-#: ../src/ard_diff.cpp:41
-msgid "Review AI Changes"
-msgstr ""
-
-#: ../src/ard_diff.cpp:86 ../src/ard_pop.cpp:29
-msgid "AI explanation"
-msgstr ""
-
-#: ../src/ard_diff.cpp:119
-msgid "Apply"
-msgstr ""
-
-#: ../src/ard_diff.cpp:237
-msgid "No changes to review."
-msgstr ""
-
-#: ../src/ard_diff.cpp:239
-msgid "Empty"
-msgstr ""
-
-#: ../src/ard_diff.cpp:254
-#, c-format
-msgid "Deleted file: %s"
-msgstr ""
-
-#: ../src/ard_diff.cpp:256
-#, c-format
-msgid "File: %s"
-msgstr ""
-
-#: ../src/ard_diff.cpp:272
-msgid "Original"
-msgstr ""
-
-#: ../src/ard_diff.cpp:273
-msgid "Deleted"
-msgstr ""
-
-#: ../src/ard_diff.cpp:273
-msgid "Modified"
-msgstr ""
-
-#: ../src/ard_diff.cpp:313
-msgid "Show full file"
-msgstr ""
-
-#: ../src/ard_diff.cpp:351
-#, c-format
-msgid "New file: %s"
-msgstr ""
-
-#: ../src/ard_diff.cpp:600
-#, c-format
-msgid "-------- change block #%zu (aligned lines %d-%d) --------"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:275
-msgid "The specified arduino-cli is invalid. It may be missing or outdated."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:276
-msgid "Warning"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:318
-msgid "Initializing..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:350 ../src/ard_ed_frm.cpp:3894
-#: ../src/ard_ed_frm.cpp:4091
-#, c-format
-msgid "Directory '%s' does not exist."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:368
-#, c-format
-msgid "Directory '%s' could not be opened."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:388
-msgid "Opening sketch..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:434
-#, c-format
-msgid "Can't create file '%s'."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:457
-msgid "Updating board..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:504
-msgid "Loading available boards..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:507
-msgid "Loading available cores..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:510
-msgid "Creating completion engine..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:543
-msgid "Initiating background processes..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:544
-msgid "Loading installed libraries..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:650
-msgid "Arduino Clang completion initialized for "
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:686 ../src/ard_ed_frm.cpp:690
-msgid "Failed create Arduino Clang completion!"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:730 ../src/ard_ed_frm.cpp:1388
-msgid "Initializing Arduino Clang completion..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:734 ../src/ard_ed_frm.cpp:1392
-msgid "Loading board parameters..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:742 ../src/ard_ed_frm.cpp:1396
-msgid "Loading compile parameters..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:782
-msgid "Error loading default board options."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:788
-msgid "Board has no options."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:788 ../src/ard_ed_frm.cpp:1535
-msgid "Information"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:796
-msgid "Error loading board options."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:805
-msgid "Board settings"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:874 ../src/ard_ed_frm.cpp:931
-msgid "The file in the editor is modified. Do you want to save the file?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:875 ../src/ard_ed_frm.cpp:932
-#: ../src/ard_ed_frm.cpp:4455
-msgid "Close tab"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:879 ../src/ard_ed_frm.cpp:936
-#: ../src/ard_ed_frm.cpp:1272 ../src/ard_ed_frm.cpp:1297
-msgid "Save error!"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:976
-msgid "Close Others"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:977
-msgid "Close All"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1039
-#, c-format
-msgid "File %s not found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1044
-msgid "Cannot delete .ino file of the sketch."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1056
-msgid ""
-"The file has unsaved changes.\n"
-"Do you really want to delete it?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1058 ../src/ard_filestree.cpp:440
-msgid "Delete file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1070
-#, c-format
-msgid "Failed to delete %s."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1110
-msgid "File with this name already exists in the filesystem."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1115
-msgid "Cannot create file outside of project."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1122
-#, c-format
-msgid "Cannot create file '%s'."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1181 ../src/ard_examples.cpp:651
-msgid "Sketch name cannot be empty."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1194
-#, c-format
-msgid "Error creating directory '%s'."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1236 ../src/nsketch.cpp:111
-msgid "Select sketch directory"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1270
-msgid "Saved..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1295
-msgid "All saved..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1321
-msgid "Serial port changed to "
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1329
-msgid "Serial ports refreshed."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1335
-msgid "No symbols found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1335 ../src/ard_finsymdlg.cpp:31
-msgid "Find symbol"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1386
-msgid "Rebuilding project..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1427
-msgid "Compilation"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1430
-msgid "Upload"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1433
-msgid "HEX upload"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1436
-msgid "Library installation"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1439
-msgid "Library uninstalation"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1442 ../src/ard_libman.cpp:771
-msgid "Update library index"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1446
-msgid "Action"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1454
-#, c-format
-msgid "Other action \"%s\" running. Please try again later."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1468
-#, c-format
-msgid "%s started..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1481
-msgid "finished."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1481
-msgid "failed."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1492 ../src/ard_ed_frm.cpp:1895
-#: ../src/ard_ed_frm.cpp:2455 ../src/ard_libman.cpp:251
-msgid "Loading libraries..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1522
-#, c-format
-msgid ""
-"Sketch uses %lld bytes (%d%%) of program storage space. Maximum is %lld "
-"bytes.\n"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1528
-#, c-format
-msgid ""
-"Global variables use %lld bytes (%d%%) of dynamic memory, leaving %lld bytes "
-"for local variables. Maximum is %lld bytes.\n"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1533
-msgid ""
-"Build successful.\n"
-"\t\n"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1536
-msgid "Don't show again."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1559
-msgid "arduino-cli build diagnostics"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1582 ../src/ard_ed_frm.cpp:2529
-msgid "Enumerating available boards..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1584
-msgid "Loading core list..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1593
-#, c-format
-msgid "%s failed. See the CLI output for more information."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1636
-msgid "Building project..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1690
-msgid "The compiled HEX file could not be found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1690 ../src/ard_ed_frm.cpp:1707
-msgid "Export HEX file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1696
-msgid "Export compiled HEX file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1699 ../src/ard_ed_frm.cpp:1742
-msgid "HEX files (*.hex)|*.hex"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1706
-#, c-format
-msgid ""
-"Unable to save the compiled HEX file to:\n"
-"%s"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1711
-msgid "Compiled HEX file exported."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1728
-msgid "Enter the password for OTA upload:"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1729
-msgid "OTA upload"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1728
-msgid "Uploading project..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1739
-msgid "Select HEX file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1766
-msgid "Uploading HEX file..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1885
-msgid "Resolving missing libraries..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1947 ../src/ard_ed_frm.cpp:3245
-msgid "Problems"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1975 ../src/ard_ed_frm.cpp:2176
-msgid "Diagnostics turned off."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:1987
-msgid "No problems found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2155
-msgid "Project diagnostics evaluation..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2170
-msgid "Diagnostic evaluation..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2186
-msgid "Failed to load Arduino libraries from arduino-cli."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2255
-#, c-format
-msgid ""
-"Header '%s' was not found, but it looks like it belongs to an installed "
-"Arduino library.\n"
-"\n"
-"In this mode, libraries are detected from the last project build, so newly "
-"added #include directives won't be picked up until you rebuild.\n"
-"\n"
-"Rebuild will regenerate the build configuration (including compile_commands."
-"json) and attach libraries to this sketch.\n"
-"\n"
-"Rebuild now?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2265
-msgid "Rebuild required"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2278
-msgid ""
-"The following missing headers are claimed to be provided by Arduino "
-"libraries:\n"
-"\n"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2303
-#, c-format
-msgid "... and %lu more"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2309
-msgid ""
-"\n"
-"Note: Arduino library metadata can be wrong. The Library Manager will be "
-"opened so you can choose what to install.\n"
-"\n"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2314
-msgid "Missing headers"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2317
-msgid "Open Library Manager"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2317
-msgid "Ignore"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2352
-msgid "Failed to load installed Arduino libraries from arduino-cli."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2474
-msgid "Failed to load installed Arduino cores from arduino-cli."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2538
-msgid "Failed to load Arduino cores from arduino-cli."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2563
-msgid "Failed to load available boards from arduino-cli."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2587
-msgid "Resolving libraries..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2695
-msgid ""
-"Some files have unsaved changes.\n"
-"Do you want to save them before exiting?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2696
-msgid "Confirm exit"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2699
-msgid "Save"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2699
-msgid "Discard"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2710
-msgid "Some files couldn't be saved."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2710
-msgid "Save error"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2867
-msgid "New Sketch...\tCtrl+N"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2868
-msgid "Create new sketch"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2873
-msgid "Open Sketch...\tCtrl+O"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2874
-msgid "Open an existing Arduino sketch directory"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2879
-msgid "Open recent"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2884
-msgid "Sketches"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2889
-msgid "Examples...\tCtrl+E"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2890
-msgid "Browse and preview Arduino library examples"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2895
-msgid "Save\tCtrl+S"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2896
-msgid "Save the current file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2901
-msgid "Save All\tCtrl+Shift+S"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2902
-msgid "Save all opened files"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2909
-msgid "Settings..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2910
-msgid "Open configuration (cli, fonts, colors and behavior)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2924
-msgid "Exit the application"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2936
-msgid "Back\tAlt-Left"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2937
-msgid "Jump back to the previous cursor navigation location"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2942
-msgid "Forward\tAlt-Right"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2943
-msgid "Go forward in navigation history"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2948
-msgid "Find symbol...\tCtrl-Shift-O"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2949
-msgid "Find and navigate to any symbol in the current sketch"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2956
-msgid "Library manager...\tCtrl+Shift+L"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2957
-msgid "Manage Arduino libraries"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2962
-msgid "Boards manager...\tCtrl+Shift+B"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2963
-msgid "Manage Arduino boards (cores)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2970
-msgid "Export compiled HEX..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2971
-msgid "Save the compiled sketch as a HEX file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2976
-msgid "Upload HEX file..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2977
-msgid "Upload HEX file to the connected board using arduino-cli"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2983 ../src/ard_ed_frm.cpp:3746
-msgid "Serial monitor"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2984
-msgid "Shows serial monitor of connected board"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2991
-msgid "Build\tCtrl+R"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2992
-msgid "Build sketch using arduino-cli"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2997
-msgid "Upload\tCtrl+U"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:2998
-msgid "Upload sketch using arduino-cli"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3005
-msgid "Clean\tShift+Ctrl+K"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3006
-msgid "Remove build cache and regenerate clang properties"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3015 ../src/ard_ed_frm.cpp:3315
-#: ../src/ard_ed_frm.cpp:3350
-msgid "Output"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3016
-msgid "Output window problems / build"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3026
-msgid "Sketch browser"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3027
-msgid "Show browser for Sketch directory"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3037 ../src/ard_ed_frm.cpp:3348
-msgid "Class browser"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3038
-msgid "Show symbols tree for current editor"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3048 ../src/ard_ed_frm.cpp:3327
-#: ../src/ard_ed_frm.cpp:3352 ../src/ard_setdlg.cpp:1750
-msgid "AI assistant"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3049
-msgid "Show AI chat panel"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3062
-msgid "Check for Updates..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3063
-msgid "Check GitHub for a newer version of Arduino Editor"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3070
-msgid "&About Arduino Editor...\tShift-F1"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3081
-msgid "&File"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3082
-msgid "&Project"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3083
-msgid "&Tools"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3084
-msgid "&View"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3085
-msgid "&Help"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3190
-msgid "Development board options"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3192
-msgid "Build sketch (Ctrl+R)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3194
-msgid "Upload sketch (Ctrl+U)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3200
-msgid "Refresh port list"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3201
-msgid "Open Serial Monitor"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3246 ../src/ard_setdlg.cpp:1125
-msgid "CLI"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3284 ../src/ard_ed_frm.cpp:3346
-msgid "Sketch files"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3298
-msgid "Symbols"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3638 ../src/sf.cpp:68
-msgid "Arduino Editor"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3647
-msgid "Application initializing..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3744
-msgid ""
-"Serial monitor is available only for local serial ports.\n"
-"\n"
-"Select a serial port in the toolbar."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3852
-msgid "(Empty)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3855 ../src/ard_ed_frm.cpp:3881
-#: ../src/ard_ed_frm.cpp:3913
-msgid "Clear history"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3913
-msgid "Do you really want to clear the recent sketches history?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3978
-msgid "(SketchesDir does not exist)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:3985
-msgid "(Cannot open SketchesDir)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4049
-msgid "(No sketches found)"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4247 ../src/ard_ed_frm.cpp:4518
-#, c-format
-msgid "Cannot open '%s' in associated application."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4247 ../src/ard_ed_frm.cpp:4518
-msgid "Open file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4258
-msgid "Enter new file name:"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4258 ../src/ard_filestree.cpp:423
-msgid "New file"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4258
-msgid "new_file.cpp"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4267
-msgid "File name must not contain path separators."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4283
-msgid "Folder name:"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4284 ../src/ard_filestree.cpp:424
-msgid "New folder"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4285
-msgid "new_folder"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4294
-msgid "Invalid folder name."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4300
-msgid "Cannot create folder."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4316
-msgid "Cannot delete .ino file of sketch."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4321
-#, c-format
-msgid "Do you want to delete folder %s and all its contents?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4322
-#, c-format
-msgid "Do you want to delete file %s?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4333
-msgid "Failed to delete: "
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4350 ../src/ard_renamedlg.cpp:121
-msgid "New name:"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4350
-msgid "Rename"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4386
-msgid "Rename failed."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4452
-msgid ""
-"The file was deleted outside of Arduino Editor.\n"
-"Do you want to keep your unsaved buffer open?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4453
-msgid "File deleted"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4455
-msgid "Keep buffer"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4475 ../src/ard_ed_frm.cpp:4490
-msgid "File reloaded from disk."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4482
-msgid ""
-"The file was modified outside of Arduino Editor.\n"
-"Do you want to reload it from disk?"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4483
-msgid "File changed"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4485
-msgid "Reload"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4485
-msgid "Keep editor version"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4525
-msgid "No board selected"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4573 ../src/ard_ed_frm.cpp:4673
-msgid "--- Select board ---"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4788
-msgid "Code completion engine is not available."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4793
-msgid "Sources contains compilation errors."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4793 ../src/ard_ed_frm.cpp:4805
-#: ../src/ard_ed_frm.cpp:4814 ../src/ard_ed_frm.cpp:4835
-#: ../src/ard_ed_frm.cpp:4845 ../src/ard_ed_frm.cpp:4852
-#: ../src/ard_ed_frm.cpp:4866 ../src/ard_ed_frm.cpp:4894
-#: ../src/ard_refactor.cpp:473 ../src/ard_refactor.cpp:483
-#: ../src/ard_renamedlg.cpp:71
-msgid "Rename symbol"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4805
-msgid "No usages of this symbol were found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4814
-msgid "Symbol is declared outside of sketch directory."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4835
-msgid "New name cannot be empty."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4845
-msgid "New name is not a valid identifier."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4852
-msgid "No occurrences selected."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4866
-msgid "No usages of this symbol were found inside the current sketch."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4894
-msgid "No matching occurrences to rename were found."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4898
-#, c-format
-msgid "Renamed %d occurrences."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4997
-#, c-format
-msgid "Updates: %zu libs and %zu boards"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:4999
-#, c-format
-msgid "Updates: %zu libraries"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:5001
-#, c-format
-msgid "Updates: %zu boards"
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:5024
-#, c-format
-msgid "Library updates (%zu)..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:5026
-msgid "Library updates..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:5031
-#, c-format
-msgid "Board updates (%zu)..."
-msgstr ""
-
-#: ../src/ard_ed_frm.cpp:5033
-msgid "Board updates..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:336 ../src/ard_edit.cpp:1778
-#, c-format
-msgid "Unable to load file %s."
-msgstr ""
-
-#: ../src/ard_edit.cpp:438
-msgid "Find and Replace"
-msgstr ""
-
-#: ../src/ard_edit.cpp:438
-msgid "Find"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1064
-msgid "Line number:"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1065
-msgid "Line:"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1066
-msgid "Go to line"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1235
-msgid "&Undo\tCtrl+Z"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1236
-msgid "&Redo\tCtrl+Y"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1239
-msgid "Cu&t\tCtrl+X"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1240
-msgid "&Copy\tCtrl+C"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1241
-msgid "&Paste\tCtrl+V"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1242
-msgid "&Delete\tDel"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1245
-msgid "Select &All\tCtrl+A"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1250
-msgid "&Find...\tCtrl+F"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1251
-msgid "R&eplace...\tCtrl+Alt+F"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1261
-msgid "Go to definition (Ctrl+Click)"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1263
-msgid "Go to definition\tCtrl+Click"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1265
-msgid "Jump to the definition of the symbol under the cursor."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1271
-msgid "Go to line\tCtrl+L"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1273
-msgid "Go to line\tCtrl+G"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1275
-msgid "Jump to specific line in the current file."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1282
-msgid "Previous symbol occurrence\tAlt+Up"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1283
-msgid "Jump to the previous symbol occurrence in the current file."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1288
-msgid "Next symbol occurrence\tAlt+Down"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1289
-msgid "Jump to the next symbol occurrence in the current file."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1296
-msgid "Show symbol occurrences\tShift+F12"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1297
-msgid "Shows list of all project-wide symbol occurrences."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1300
-msgid "Navigate"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1306
-msgid "Rename symbol..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1307
-msgid "Rename the selected symbol across the project."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1312
-msgid "Introduce variable..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1313
-msgid "Extract the selected expression into a new local variable."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1318 ../src/ard_refactor.cpp:640
-#: ../src/ard_refactor.cpp:657 ../src/ard_refactor.cpp:665
-#: ../src/ard_refactor.cpp:672 ../src/ard_refactor.cpp:683
-#: ../src/ard_refactor.cpp:690 ../src/ard_refactor.cpp:701
-#: ../src/ard_refactor.cpp:752 ../src/ard_refactor.cpp:766
-#: ../src/ard_refactor.cpp:781 ../src/ard_refactor.cpp:791
-#: ../src/ard_refactor.cpp:814
-msgid "Inline variable"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1319
-msgid "Replace all usages of the variable with its initializer."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1324
-msgid "Generate function implementation..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1325
-msgid "Insert an implementation stub for the selected function."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1330
-msgid "Create declaration in header..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1331
-msgid "Add a missing function declaration to the appropriate header file."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1336
-msgid "Organize includes..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1337
-msgid "Detect and clean up unused or duplicate #include directives."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1342
-msgid "Extract function..."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1343
-msgid "Create a new function from the selected block of code."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1350
-msgid "Format Selection"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1351
-msgid "Format the selected text using clang-format."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1356
-msgid "Format File"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1357
-msgid "Format the current file using clang-format."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1360 ../src/ard_refactor.cpp:1643
-msgid "Refactor"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1369
-msgid "Explain selection"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1370
-msgid "AI explains the meaning and behavior of the selected code."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1375
-msgid "Generate documentation for Symbol"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1376
-msgid "AI generates a documentation comment for the symbol under the cursor."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1381
-msgid "Auto-Document All Functions in File"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1382
-msgid "AI generates documentation comments for all functions in this file."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1387
-msgid "Document All Methods in Class"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1388
-msgid "AI generates documentation for all methods of the selected class."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1393
-msgid "Optimize function or method"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1394
-msgid "AI optimizes function or method."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1397 ../src/ard_setdlg.cpp:2004
-msgid "AI"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1737
-msgid ""
-"File is opened as read-only. Enable editing first if you want to save "
-"changes."
-msgstr ""
-
-#: ../src/ard_edit.cpp:1738
-msgid "Read-only file"
-msgstr ""
-
-#: ../src/ard_edit.cpp:1744
-#, c-format
-msgid "Unable to save file %s."
-msgstr ""
-
-#: ../src/ard_examples.cpp:89
-msgid "Arduino Library Examples"
-msgstr ""
-
-#: ../src/ard_examples.cpp:113
-msgid "Filter libraries..."
-msgstr ""
-
-#: ../src/ard_examples.cpp:121
-msgid "Library"
-msgstr ""
-
-#: ../src/ard_examples.cpp:124
-msgid "URL"
-msgstr ""
-
-#: ../src/ard_examples.cpp:142
-msgid "Example"
-msgstr ""
-
-#: ../src/ard_examples.cpp:143 ../src/ard_finsymdlg.cpp:49
-msgid "Path"
-msgstr ""
-
-#: ../src/ard_examples.cpp:229
-msgid "Core platform"
-msgstr ""
-
-#: ../src/ard_examples.cpp:233
-msgid "Board platform"
-msgstr ""
-
-#: ../src/ard_examples.cpp:455
-msgid ""
-"// Example not found:\n"
-"// "
-msgstr ""
-
-#: ../src/ard_examples.cpp:463 ../src/ard_examples.cpp:508
-msgid ""
-"// Cannot open file:\n"
-"// "
-msgstr ""
-
-#: ../src/ard_examples.cpp:483
-msgid ""
-"// Cannot open directory:\n"
-"// "
-msgstr ""
-
-#: ../src/ard_examples.cpp:497
-msgid ""
-"// No .ino (or .cpp) file found in:\n"
-"// "
-msgstr ""
-
-#: ../src/ard_examples.cpp:624
-msgid "Example directory does not exist:\n"
-msgstr ""
-
-#: ../src/ard_examples.cpp:624 ../src/ard_examples.cpp:641
-msgid "Install example"
-msgstr ""
-
-#: ../src/ard_examples.cpp:636
-msgid "example"
-msgstr ""
-
-#: ../src/ard_examples.cpp:640
-msgid "Enter sketch name:"
-msgstr ""
-
-#: ../src/ard_examples.cpp:657
-msgid "Sketch name must not contain path separators."
-msgstr ""
-
-#: ../src/ard_examples.cpp:663
-msgid "Sketches directory is not known."
-msgstr ""
-
-#: ../src/ard_examples.cpp:671
-msgid "Target sketch directory already exists:\n"
-msgstr ""
-
-#: ../src/ard_examples.cpp:676
-msgid "Failed to copy example to:\n"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:182 ../src/ard_filestree.cpp:328
-msgid "Libraries"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:300
-msgid "No sketch opened"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:322
-msgid "Files"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:426
-msgid "Open in file browser"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:430
-msgid "Rename folder"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:431
-msgid "Delete folder"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:435
-msgid "Open externally"
-msgstr ""
-
-#: ../src/ard_filestree.cpp:439
-msgid "Rename file"
-msgstr ""
-
-#: ../src/ard_fmtdlg.cpp:146
-msgid "Clang-format options"
-msgstr ""
-
-#: ../src/ard_fmtdlg.cpp:163
-msgid ""
-"These options are used only when the sketch does NOT contain .clang-format "
-"or _clang-format."
-msgstr ""
-
-#: ../src/ard_fmtdlg.cpp:175
-msgid "Open clang-format style options documentation"
-msgstr ""
-
-#: ../src/ard_fmtdlg.cpp:182
-msgid "Reset to defaults"
-msgstr ""
-
-#: ../src/ard_indic.cpp:272
-msgid "Terminate current process"
-msgstr ""
-
-#: ../src/ard_indic.cpp:309
-msgid "No background activity"
-msgstr ""
-
-#: ../src/ard_indic.cpp:312
-msgid "Background activity in progress (e.g. AI, parsing)"
-msgstr ""
-
-#: ../src/ard_indic.cpp:315
-msgid "Busy: heavy operation running"
-msgstr ""
-
-#: ../src/ard_indic.cpp:321
-msgid "Running tasks:"
-msgstr ""
-
-#: ../src/ard_indic.cpp:328
-msgid "Idle"
-msgstr ""
-
-#: ../src/ard_indic.cpp:331
-msgid "Background"
-msgstr ""
-
-#: ../src/ard_indic.cpp:334
-msgid "Busy"
-msgstr ""
-
-#: ../src/ard_indic.cpp:387
-msgid "Background activity"
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:29
-msgid "Select development board"
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:36
-#, c-format
-msgid ""
-"No development board is configured for this sketch.\n"
-"\n"
-"Sketch: %s\n"
-"\n"
-"You can select one from your recently used boards, or open the full board "
-"selector."
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:43
-msgid "Recently used boards:"
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:51
-msgid "Use selected"
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:52
-msgid "Select board..."
-msgstr ""
-
-#: ../src/ard_initbrdsel.cpp:53
-msgid "Continue without board"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:106
-msgid "Version: "
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:117
-msgid "Category: "
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:134
-msgid "Installed version: "
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:136
-msgid "Installed: yes"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:144
-msgid "Legacy library (old layout)"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:184
-msgid "Architectures:"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:199
-msgid "Provides includes:"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:214
-msgid "Available versions:"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:231 ../src/nsketch.cpp:60
-msgid "Location:"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:242
-msgid "Dependencies:"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:253
-msgid "(none)"
-msgstr ""
-
-#: ../src/ard_libinfo.cpp:264
-msgid "Install dir:"
-msgstr ""
-
-#: ../src/ard_libman.cpp:74
-msgid "Arduino Libraries"
-msgstr ""
-
-#: ../src/ard_libman.cpp:136
-msgid "Topic:"
-msgstr ""
-
-#: ../src/ard_libman.cpp:151
-msgid "Only compatible"
-msgstr ""
-
-#: ../src/ard_libman.cpp:152
-msgid ""
-"Show only libraries compatible with the currently selected board (FQBN)."
-msgstr ""
-
-#: ../src/ard_libman.cpp:162
-msgid "author / maintainer / text / website"
-msgstr ""
-
-#: ../src/ard_libman.cpp:178
-msgid "Category"
-msgstr ""
-
-#: ../src/ard_libman.cpp:196
-msgid "Other..."
-msgstr ""
-
-#: ../src/ard_libman.cpp:240 ../src/ard_libman.cpp:263
-#: ../src/ard_libman.cpp:451
-msgid "All topics"
-msgstr ""
-
-#: ../src/ard_libman.cpp:768
-msgid "Git repository..."
-msgstr ""
-
-#: ../src/ard_libman.cpp:769
-msgid "Zip file..."
-msgstr ""
-
-#: ../src/ard_libman.cpp:786
-msgid ""
-"Enter Git repository URL (e.g. https://github.com/arduino-libraries/WiFi101."
-"git or with #version):"
-msgstr ""
-
-#: ../src/ard_libman.cpp:787
-msgid "Install library from Git"
-msgstr ""
-
-#: ../src/ard_libman.cpp:812
-msgid "Select library ZIP file"
-msgstr ""
-
-#: ../src/ard_libman.cpp:815
-msgid "ZIP archives (*.zip)|*.zip|All files (*.*)|*.*"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1031
-msgid "Library '"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1032
-msgid ""
-"' has missing dependencies:\n"
-"\n"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1038 ../src/ard_libman.cpp:1178
-msgid ""
-"\n"
-"Do you want to install these dependencies as well?"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1042 ../src/ard_libman.cpp:1182
-msgid "Install dependencies"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1172
-msgid ""
-"The selected libraries have missing dependencies:\n"
-"\n"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1299
-msgid ""
-"Other installed libraries depend on:\n"
-"  '"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1306
-msgid ""
-"\n"
-"Uninstalling this library may break those libraries.\n"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1307
-msgid ""
-"\n"
-"Do you really want to uninstall it?"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1309
-msgid "Do you really want to uninstall library:\n"
-msgstr ""
-
-#: ../src/ard_libman.cpp:1313
-msgid "Uninstall library"
-msgstr ""
-
-#: ../src/ard_mdwidget.cpp:136
-msgid "You"
-msgstr ""
-
-#: ../src/ard_mdwidget.cpp:138
-msgid "Assistant"
-msgstr ""
-
-#: ../src/ard_mdwidget.cpp:140
-msgid "System"
-msgstr ""
-
-#: ../src/ard_mdwidget.cpp:142
-msgid "Info"
-msgstr ""
-
-#: ../src/ard_mdwidget.cpp:144
-msgid "Error"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:31 ../src/ard_refactor.cpp:1947
-#: ../src/ard_refactor.cpp:1959 ../src/ard_refactor.cpp:1966
-msgid "Organize includes"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:43
-msgid ""
-"The following #include directives are considered unused and are selected for "
-"removal.\n"
-"Uncheck any includes you want to KEEP. Includes that remain unchecked will "
-"stay unchanged."
-msgstr ""
-
-#: ../src/ard_orginc.cpp:55
-msgid "Remove"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:56
-msgid "Include"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:58
-msgid "Header file"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:69
-msgid "(used)"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:69
-msgid "(unused)"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:83
-msgid "Sort #include directives"
-msgstr ""
-
-#: ../src/ard_orginc.cpp:86
-msgid ""
-"Sorts includes so that system headers come first, followed by user headers.\n"
-"Within each group, items are ordered alphabetically."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:80
-msgid "Fixed Y range"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:84
-msgid "Enable fixed Y range"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:91
-msgid "Y min:"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:93
-msgid "Y max:"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:130
-msgid "Please enter valid numbers for Y min / Y max."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:130
-msgid "Invalid input"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:209
-msgid "Visible time window (seconds)"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:470
-msgid "Fixed Y range..."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:475
-msgid "Save plot as image..."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:481 ../src/ard_sermon.cpp:828
-#: ../src/ard_sermon.cpp:893
-msgid "Clear"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:539
-msgid "Unable to create bitmap for export."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:539 ../src/ard_plotview.cpp:551
-#: ../src/ard_plotview.cpp:610
-msgid "Save plot"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:551
-msgid "Unable to create graphics context for export."
-msgstr ""
-
-#: ../src/ard_plotview.cpp:567
-msgid "Save plot as image"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:570
-msgid ""
-"PNG image (*.png)|*.png|JPEG image (*.jpg;*.jpeg)|*.jpg;*.jpeg|BMP image (*."
-"bmp)|*.bmp"
-msgstr ""
-
-#: ../src/ard_plotview.cpp:610
-msgid "Failed to save image file."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:472
-msgid "No identifier under the cursor."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:482
-msgid "The text under the cursor is not a valid identifier."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:507 ../src/ard_refactor.cpp:519
-msgid "Please select an expression to extract into a variable."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:508 ../src/ard_refactor.cpp:520
-#: ../src/ard_refactor.cpp:538 ../src/ard_refactor.cpp:551
-#: ../src/ard_refactor.cpp:563 ../src/ard_refactor.cpp:571
-msgid "Introduce variable"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:537
-msgid ""
-"The selection contains only whitespace. Please select a valid expression."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:550
-msgid "Variable name:"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:552
-msgid "tmp"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:562
-msgid "Variable name cannot be empty."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:570
-msgid "Variable name is not a valid identifier."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:639 ../src/ard_refactor.cpp:897
-#: ../src/ard_refactor.cpp:1082 ../src/ard_refactor.cpp:1946
-#: ../src/ard_refactor.cpp:2054
-msgid "Code completion is not initialized yet."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:664
-msgid ""
-"This refactoring currently supports only local variables declared inside a "
-"function."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:671
-msgid "The symbol under the cursor is not a valid variable."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:682
-msgid "Unable to collect variable occurrences from the code model."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:689
-msgid "No usages of this variable were found."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:699
-msgid ""
-"This variable is used in another file.\n"
-"Inline variable currently supports only variables used in a single file."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:750
-msgid ""
-"Multiple assignments or initializations of this variable were found.\n"
-"Inline variable currently supports only a single initialized declaration."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:764
-msgid ""
-"Unable to locate a simple initialized declaration for this variable.\n"
-"Expected something like \"auto name = expr;\"."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:780 ../src/ard_refactor.cpp:790
-msgid "The variable does not have an initializer."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:812
-msgid ""
-"No usages of this variable were found outside its declaration.\n"
-"Do you still want to remove the declaration?"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:898 ../src/ard_refactor.cpp:916
-#: ../src/ard_refactor.cpp:926 ../src/ard_refactor.cpp:962
-#: ../src/ard_refactor.cpp:990 ../src/ard_refactor.cpp:1008
-#: ../src/ard_refactor.cpp:1019
-msgid "Generate function"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:925 ../src/ard_refactor.cpp:1136
-msgid "The symbol under the cursor does not look like a function."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:961 ../src/ard_refactor.cpp:1160
-msgid "Unable to build function signature."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:987
-#, c-format
-msgid ""
-"An implementation of this function already exists in %s.\n"
-"Do you want to open it?"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1007
-#, c-format
-msgid "Function signature (in %s):"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1018
-msgid "Function signature cannot be empty."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1083 ../src/ard_refactor.cpp:1090
-#: ../src/ard_refactor.cpp:1111 ../src/ard_refactor.cpp:1128
-#: ../src/ard_refactor.cpp:1137 ../src/ard_refactor.cpp:1161
-#: ../src/ard_refactor.cpp:1175 ../src/ard_refactor.cpp:1198
-#: ../src/ard_refactor.cpp:1209
-msgid "Create declaration in header"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1089
-msgid ""
-"This refactoring can only be used in a C/C++ source file (.cpp, .c, ...)."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1110
-msgid "Unable to locate or create a header file for this source file."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1172
-#, c-format
-msgid ""
-"An declaration of this function already exists in %s.\n"
-"Do you want to open it?"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1197
-#, c-format
-msgid "Function declaration (in %s):"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1208
-msgid "Function declaration cannot be empty."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1434
-msgid "Document is read-only."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1579
-msgid "Format selection"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1586
-msgid "Format file"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1635
-msgid "implementation"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1637
-msgid "declaration"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1641
-#, c-format
-msgid ""
-"The %s file %s does not exist.\n"
-"Do you want to create it?"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1958
-msgid "Unable to analyze includes for this file."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:1965
-msgid "No #include directives found in this file."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2055 ../src/ard_refactor.cpp:2066
-#: ../src/ard_refactor.cpp:2076 ../src/ard_refactor.cpp:2104
-#: ../src/ard_refactor.cpp:2116 ../src/ard_refactor.cpp:2124
-#: ../src/ard_refactor.cpp:2151
-msgid "Extract function"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2065
-msgid "Please select a block of code to extract."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2075
-msgid ""
-"The selection contains only whitespace. Please select a valid block of code."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2103
-msgid "Function name:"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2105
-msgid "extractedFunction"
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2115
-msgid "Function name cannot be empty."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2123
-msgid "Function name is not a valid identifier."
-msgstr ""
-
-#: ../src/ard_refactor.cpp:2150
-msgid "Unable to analyze the selected block."
-msgstr ""
-
-#: ../src/ard_renamedlg.cpp:149
-msgid "Preview"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:477
-msgid "Failed to open serial port"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:509 ../src/ard_sermon.cpp:594
-msgid "Serial port handle invalid"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:543
-#, c-format
-msgid "Serial select error: %d"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:564
-msgid "Serial port closed"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:586
-#, c-format
-msgid "Serial read error: %d"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:617
-#, c-format
-msgid "Serial read error (Win): %lu"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:640
-#, c-format
-msgid "Serial Monitor [%s]"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:736
-#, c-format
-msgid "Port: %s"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:774
-msgid "Baud:"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:780 ../src/ard_sermon.cpp:1256
-msgid "None"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:781 ../src/ard_sermon.cpp:787
-#: ../src/ard_sermon.cpp:1258
-msgid "<LF>"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:782 ../src/ard_sermon.cpp:1260
-msgid "<CR>"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:783 ../src/ard_sermon.cpp:1262
-msgid "<CR><LF>"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:792
-msgid "Line ending:"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:798
-msgid "Text"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:799
-msgid "Hex"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:800
-msgid "Hex + ASCII"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:812
-msgid "Output:"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:821 ../src/ard_sermon.cpp:1283
-#: ../src/ard_sermon.cpp:2036
-msgid "Pause"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:824
-msgid "Reset (DTR/RTS)"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:825
-msgid ""
-"Resets the connected device (DTR/RTS pulse). Same behavior as opening the "
-"serial port."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:859
-msgid "Copy\tCtrl+C"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:864
-msgid "Display values"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:866
-msgid "Autoscroll"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:868
-msgid "Show timestamps"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:874
-msgid "Wrap width..."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:882 ../src/ard_sermon.cpp:925
-msgid "Save selection..."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:887 ../src/ard_sermon.cpp:925
-msgid "Save all..."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:928
-msgid "Text files (*.txt)|*.txt|Log files (*.log)|*.log|All files (*.*)|*.*"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:936
-#, c-format
-msgid "Failed to save file: %s"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:992
-msgid "Set how many bytes are shown per line in the hex view."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:993
-msgid "Bytes per line:"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:994
-msgid "Hex output wrap width"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1022
-msgid "Log"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1029
-msgid "Open this tab to start plotting serial values."
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1033
-msgid "Plot"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1081
-msgid "Failed to start serial monitor thread"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1247
-msgid "Failed to write to serial port"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:1274
-msgid "Resume"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:2021
-#, c-format
-msgid "Serial monitor error: %s"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:2022
-#, c-format
-msgid ""
-"\n"
-"[ERROR] %s\n"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:2055
-msgid ""
-"\n"
-"[INFO] Serial monitor blocked - port released.\n"
-msgstr ""
-
-#: ../src/ard_sermon.cpp:2083
-msgid ""
-"\n"
-"[INFO] Serial monitor unblocked - port re-opened.\n"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:723
-msgid "Settings"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:736 ../src/ard_setdlg.cpp:1680
-msgid "Default"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:763
-msgid "Language"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:766
-msgid "User interface language:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:774
-msgid "System language"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:775
-msgid "English"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:831
-msgid "Language change will take effect after restarting the application."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:842
-msgid "Updates"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:873
-msgid "every"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:882
-msgid "day(s)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:900
-msgid "Automatically check for application updates "
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:908
-msgid "Automatically check for library updates "
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:916
-msgid "Automatically check for board package updates "
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:923
-msgid "External files"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:928
-msgid "Open external C/C++ source files inside the IDE (when possible)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:934
-msgid ""
-"When this option is disabled, the following command is used to open C/C++ "
-"source files that are outside the current sketch/project.\n"
-"Use %s as a placeholder for the file path, and %l for the line number.\n"
-"All other file types will be opened with the system's default application."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:953 ../src/ard_setdlg.cpp:1002
-#: ../src/ard_setdlg.cpp:1030
-msgid "Browse..."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:982
-msgid "General"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:996
-msgid "Sketches directory:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1023
-msgid "arduino-cli executable:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1040
-msgid ""
-"arduino-cli.exe|arduino-cli.exe|Executable files (*.exe)|*.exe|All files (*."
-"*)|*.*"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1042
 msgid "arduino-cli|arduino-cli|All files (*)|*"
 msgstr ""
 
-#: ../src/ard_setdlg.cpp:1062
-msgid "Additional Boards Manager URLs (one per line):"
+msgid "author / maintainer / text / website"
 msgstr ""
 
-#: ../src/ard_setdlg.cpp:1083
-msgid "Allow unsafe install"
+msgid "day(s)"
 msgstr ""
 
-#: ../src/ard_setdlg.cpp:1092
-msgid "Show resource usage after successful build"
+msgid "declaration"
 msgstr ""
 
-#: ../src/ard_setdlg.cpp:1101
-msgid "Network proxy:"
+msgid "every"
 msgstr ""
 
-#: ../src/ard_setdlg.cpp:1106
+msgid "example"
+msgstr ""
+
+msgid "extractedFunction"
+msgstr ""
+
+msgid "failed."
+msgstr ""
+
+msgid "finished."
+msgstr ""
+
+msgid "id / maintainer / board / website"
+msgstr ""
+
+msgid "implementation"
+msgstr ""
+
+msgid "installed"
+msgstr ""
+
+msgid "installed "
+msgstr ""
+
+msgid "installing Arduino AVR core"
+msgstr ""
+
+msgid "latest"
+msgstr ""
+
+msgid "new_file.cpp"
+msgstr ""
+
+msgid "new_folder"
+msgstr ""
+
+msgid "please "
+msgstr ""
+
+msgid "pls "
+msgstr ""
+
+msgid "tmp"
+msgstr ""
+
+msgid "updating core index"
+msgstr ""
+
+msgid "updating library index"
+msgstr ""
+
 msgid "user:pass@host:port OR host:port"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1111
-msgid "Network connection timeout (seconds, 0 = no limit):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1150
-msgid "Font"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1152
-msgid "Editor font:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1158
-msgid "Colors"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1177
-msgid "Light theme"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1178
-msgid "Dark theme"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1181
-msgid "Text:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1188
-msgid "Background:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1195
-msgid "Installed list color:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1202
-msgid "Updatable list color:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1209
-msgid "Deprecated list color:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1216
-msgid "Line numbers (text):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1223
-msgid "Line numbers (background):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1230
-msgid "Selection:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1237
-msgid "Right edge:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1244
-msgid "Whitespace:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1251
-msgid "Brace match:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1258
-msgid "Brace mismatch:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1265
-msgid "Comments:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1272
-msgid "Strings:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1279
-msgid "Numbers:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1286
-msgid "Keywords #1:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1293
-msgid "Keywords #2:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1300
-msgid "Preprocessor:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1307
-msgid "Current line background:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1314
-msgid "Calltip text:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1321
-msgid "Calltip background:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1328
-msgid "Error:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1335
-msgid "Warning:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1342
-msgid "Note:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1349
-msgid "Symbol highlight:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1356
-msgid "AI chat - user messages:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1363
-msgid "AI chat - assistant messages:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1370
-msgid "AI chat - system messages:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1377
-msgid "AI chat - info messages:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1384
-msgid "AI chat - error messages:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1408
-msgid "Editor behavior"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1414
-msgid "Tab width:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1422
-msgid "Use tabs (instead of spaces):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1429
-msgid "Auto indent:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1436
-msgid "Open sketches in the same window:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1439
-msgid ""
-"When enabled, opening a sketch will reuse this window and close the "
-"currently open sketch. When disabled, each sketch opens in a new editor "
-"window (like Arduino IDE)."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1444
-msgid "Clang format:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1447
-msgid "Setup..."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1448
-msgid ""
-"Configure advanced clang-format overrides (used when there is no .clang-"
-"format in the sketch)."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1456
-msgid "View && layout"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1462
-msgid "Show line numbers:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1469
-msgid "Show whitespace:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1476
-msgid "Word wrap:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1483
-msgid "Show right edge:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1490
-msgid "Edge column:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1501
-msgid "Highlight current line:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1508
-msgid "Highlight symbols:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1515
-msgid "Highlight matching braces:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1522
-msgid "Display hover info:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1547
-msgid "Editor"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1554 ../src/ard_setdlg.cpp:1743
-msgid "Clang/LLVM"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1563
-msgid ""
-"Diagnostics mode:\n"
-"- Off - diagnostics will not be generated.\n"
-"- Translation unit - only the source files reachable from the .ino file.\n"
-"- Whole project - all source files belonging to the sketch."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1570 ../src/ard_setdlg.cpp:1616
-#: ../src/ard_setdlg.cpp:1679
-msgid "Off"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1571
-msgid "Translation unit"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1572
-msgid "Whole project"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1588
-msgid "Resolve after save"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1590
-msgid "Diagnostics are resolved only after saving the file."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1592
-msgid "Show diagnostics only for sketch files"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1595
-msgid ""
-"When enabled, diagnostics are shown only for files in the current sketch. "
-"When disabled, all diagnostics reported by Clang are shown, including those "
-"from libraries and the toolchain."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1609
-msgid ""
-"Completion mode:\n"
-"- Off - code completion is disabled.\n"
-"- Only on request - completion is triggered only with Ctrl+Space.\n"
-"- While writing - dynamic code completion while typing."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1617
-msgid "Only on request"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1618
-msgid "While writing"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1639
-msgid ""
-"Library && include resolution mode:\n"
-"- Internal resolver - fast, but may miss some include paths.\n"
-"- Compile-commands resolver - slower, but the most accurate."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1646
-msgid "Internal resolver"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1647
-msgid "Compile-commands resolver"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1671
-msgid ""
-"Warnings mode:\n"
-"- Off - disables compiler warnings (equivalent to -w).\n"
-"- Default - uses Clang's default warning set.\n"
-"- Arduino-like - enables a practical set of warnings for typical Arduino "
-"sketches.\n"
-"- Strict - enables a very strict warning set (-Wall, -Wextra, -Wpedantic, "
-"etc.)."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1681
-msgid "Arduino-like"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1682
-msgid "Strict"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1683
-msgid "Custom"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1715
-msgid "Behavior"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1721
-msgid "Autocompletion delay (ms):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1730
-msgid "Resolve diagnostics delay (ms):"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1755
-msgid "Enable AI-powered features (code fixes, explanations, ...)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1767
-msgid ""
-"AI integration can use either an HTTP(S) API endpoint\n"
-"or an external CLI tool for interactive chat output."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1774
-msgid "Model"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1778
-msgid "Active model:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1795
-msgid "(unnamed)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1871
-msgid "Add..."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1872
-msgid "Import..."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1878
-msgid "New model"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1894
-msgid "Import model from JSON"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1902
-msgid "Failed to read file."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1902 ../src/ard_setdlg.cpp:1936
-msgid "Import"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1936
-msgid "Invalid JSON file."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1945
-msgid "Chat history"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1950
-msgid "Store AI chat sessions inside the sketch folder"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1965
-msgid ""
-"When enabled, the IDE may save the AI conversation transcript (including "
-"code snippets)\n"
-"into a hidden subfolder inside the current sketch. This helps you continue "
-"where you\n"
-"left off, but may store sensitive data (API keys, passwords, proprietary "
-"code, ...).\n"
-"Enable only if you understand the risks."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1975
-msgid "Session title:"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1979
-msgid "Use date only (no summarization)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1980
-msgid "Generate from first message (no extra tokens)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1981
-msgid "Generate with AI from first message (uses tokens)"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:1992
-msgid ""
-"Controls how saved chat sessions are labeled in the session list.\n"
-"The title is generated only once, when the session starts."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2355
-msgid "Select sketches directory"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2404
-msgid ""
-"This will replace your current Custom warning flags with the selected "
-"preset.\n"
-"Do you want to continue?"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2406
-msgid "Confirmation"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2419
-msgid ""
-"Enter custom warning flags.\n"
-"Tip: one flag per line is easiest to read (e.g. -Wall, -Wextra, -Wno-shadow, "
-"-Wformat=2)."
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2421
-msgid "Custom warning flags"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2445
-msgid "Executable files (*.exe)|*.exe|All files (*.*)|*.*"
-msgstr ""
-
-#: ../src/ard_setdlg.cpp:2452
-msgid "Select external program"
-msgstr ""
-
-#: ../src/ard_update.cpp:353
-msgid "Update available"
-msgstr ""
-
-#: ../src/ard_update.cpp:361
-#, c-format
-msgid "A new version is available: %s (you have %s)"
-msgstr ""
-
-#: ../src/ard_update.cpp:376
-msgid "Open on GitHub"
-msgstr ""
-
-#: ../src/ard_update.cpp:377
-msgid "Ignore this version"
-msgstr ""
-
-#: ../src/ard_update.cpp:378
-msgid "Remind me later"
-msgstr ""
-
-#: ../src/ard_update.cpp:437 ../src/ard_update.cpp:453
-#: ../src/ard_update.cpp:535
-msgid "Check for updates"
-msgstr ""
-
-#: ../src/ard_update.cpp:453
-msgid "An update check is already in progress."
-msgstr ""
-
-#: ../src/ard_update.cpp:496
-#, c-format
-msgid ""
-"Update check failed:\n"
-"\n"
-"%s"
-msgstr ""
-
-#: ../src/ard_update.cpp:515
-#, c-format
-msgid "Update check failed (HTTP %ld)."
-msgstr ""
-
-#: ../src/ard_update.cpp:527
-msgid "Update check failed: unexpected response format."
-msgstr ""
-
-#: ../src/ard_update.cpp:535
-#, c-format
-msgid "You are running the latest version (%s)."
-msgstr ""
-
-#: ../src/ard_valsview.cpp:107
-#, c-format
-msgid "Last update: %s ago"
-msgstr ""
-
-#: ../src/ard_valsview.cpp:318
-#, c-format
-msgid "%ld ms"
-msgstr ""
-
-#: ../src/ard_valsview.cpp:326
-#, c-format
-msgid "%ld sec"
-msgstr ""
-
-#: ../src/ard_valsview.cpp:334
-#, c-format
-msgid "%ld:%02ld min"
-msgstr ""
-
-#: ../src/ard_valsview.cpp:340
-#, c-format
-msgid "%ld:%02ld hour"
-msgstr ""
-
-#: ../src/main.cpp:346
-msgid "Initializing UI..."
-msgstr ""
-
-#: ../src/main.cpp:403
-msgid ""
-"Thank you for trying Arduino Editor!\n"
-"\n"
-"It looks like this is your first time running the application.\n"
-"\n"
-"You can now either:\n"
-" - Open an existing Arduino sketch directory, or\n"
-" - Create a new sketch in your sketchbook folder.\n"
-"\n"
-"What would you like to do?"
-msgstr ""
-
-#: ../src/main.cpp:409
-msgid "Welcome to Arduino Editor"
-msgstr ""
-
-#: ../src/main.cpp:412
-msgid "Open sketch"
-msgstr ""
-
-#: ../src/main.cpp:412 ../src/nsketch.cpp:26
-msgid "New sketch"
-msgstr ""
-
-#: ../src/main.cpp:435
-#, c-format
-msgid ""
-"Failed to create the default sketchbook folder:\n"
-"\n"
-"%s\n"
-"\n"
-"Please create a sketch folder manually and use 'Open sketch'."
-msgstr ""
-
-#: ../src/main.cpp:438
-msgid "Error creating sketchbook"
-msgstr ""
-
-#: ../src/nsketch.cpp:37
-msgid "Sketch name:"
-msgstr ""
-
-#: ../src/nsketch.cpp:66
-msgid "Change"
-msgstr ""
-
-#: ../src/nsketch.cpp:147
-#, c-format
-msgid "Directory '%s' already exists."
-msgstr ""
-
-#: ../src/sf.cpp:72
-#, c-format
-msgid "Version %s"
 msgstr ""

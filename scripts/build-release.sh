@@ -15,7 +15,6 @@ BRANCH="main"
 
 SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10)
 TEMP_DIR=""
-CLEAN_LOCALIZATION=0
 
 die() {
     echo "ERROR: $*" >&2
@@ -48,12 +47,6 @@ run_remote() {
 cleanup() {
     status=$?
     trap - EXIT INT TERM
-
-    if [ "$CLEAN_LOCALIZATION" -eq 1 ]; then
-        git -C "$REPO_DIR" checkout -- \
-            resources/localization/ArduinoEditor.pot \
-            resources/localization/cs_CZ.po >/dev/null 2>&1 || true
-    fi
 
     if [ -n "$TEMP_DIR" ] && [ -d "$TEMP_DIR" ]; then
         rm -rf "$TEMP_DIR"
@@ -133,7 +126,6 @@ remote_preflight "$ARM_HOST" "$ARM_REPO" Darwin arm64 git make ditto file
 remote_preflight "$RPI_HOST" "$RPI_REPO" Linux aarch64 git make appimagetool dpkg-deb file
 
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/arduinoeditor-release.XXXXXX")"
-CLEAN_LOCALIZATION=1
 
 MAC_PKG="$BUILD_DIR/ArduinoEditor-$VERSION-macos.pkg"
 WIN_EXE="$BUILD_DIR/ArduinoEditorSetup-x86_64-$VERSION.exe"
@@ -193,10 +185,6 @@ scp "${SSH_OPTS[@]}" \
 require_file "$RPI_APPIMAGE"
 require_file "$RPI_DEB"
 
-git checkout -- \
-    resources/localization/ArduinoEditor.pot \
-    resources/localization/cs_CZ.po
-CLEAN_LOCALIZATION=0
 [ -z "$(git status --porcelain --untracked-files=all)" ] ||
     die "The release build left unexpected changes in the working tree"
 

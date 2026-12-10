@@ -25,6 +25,16 @@ resources/  Icons and bundled assets
 
 ---
 
+## Updating translations
+
+Normal builds compile the checked-in PO files to MO files in the build output.
+After changing a translatable string, run `make -C build update-po` from the
+repository root, review the updated template and catalogs, and update any
+missing or fuzzy translations. This command uses GNU gettext and extracts
+the same strings on all platforms.
+
+---
+
 ## macOS (native)
 
 ### Requirements

@@ -39,11 +39,6 @@ CXX         ?= c++
 WX_CONFIG   ?= wx-config
 LLVM_CONFIG ?= llvm-config
 
-DOMAIN  := ArduinoEditor
-LOCDIR  := $(RESOURCE_DIR)/localization
-
-LOCALES := cs_CZ
-
 WX_PREFIX   := $(shell $(WX_CONFIG) --prefix 2>/dev/null)
 WX_DATADIR  := $(shell $(WX_CONFIG) --datadir 2>/dev/null)
 WX_VER      := $(shell $(WX_CONFIG) --version 2>/dev/null)
@@ -55,9 +50,6 @@ WX_LOCALE_ROOTS := \
   $(WX_DATADIR)/locale
 
 WX_LOCALE_DIR := $(if $(WX_DATADIR),$(WX_DATADIR)/locale,$(WX_PREFIX)/share/locale)
-
-POTFILE := $(LOCDIR)/$(DOMAIN).pot
-
 
 # Base compiler flags
 CXXFLAGS += -std=c++17 -Wall -Wextra -Wformat -Wformat-security -DwxNO_IMPLICIT_WXSTRING_ENCODING -g3 -MMD -MP -I$(SOURCE_DIR) -DAE_VERSION=\"$(AE_VERSION)\"
@@ -208,14 +200,6 @@ LOCDIR_OUT  := $(BUILD_DIR)/localization
 
 LOCALES     := cs_CZ
 
-POTFILE     := $(LOCDIR_SRC)/$(DOMAIN).pot
-
-$(POTFILE): $(SRCS)
-	mkdir -p $(LOCDIR_SRC)
-	xgettext --language=C++ --keyword=_ \
-	         --from-code=UTF-8 \
-	         -o $@ $(SRCS)
-
 # Build .mo files into the per-platform output dir:
 #   $(BUILD_DIR)/localization/cs_CZ/LC_MESSAGES/ArduinoEditor.mo
 $(LOCDIR_OUT)/%/LC_MESSAGES/$(DOMAIN).mo: $(LOCDIR_SRC)/%.po | $(BUILD_DIR)
@@ -252,19 +236,9 @@ locales: \
   $(LOCALES:%=$(LOCDIR_OUT)/%/LC_MESSAGES/$(DOMAIN).mo) \
   $(LOCALES:%=$(LOCDIR_OUT)/%/LC_MESSAGES/wxstd.mo)
 
-update-po: $(LOCALES:%=$(LOCDIR_SRC)/%.po)
+include localization.mk
 
-$(LOCDIR_SRC)/%.po: $(POTFILE)
-	@if [ ! -f "$@" ]; then \
-	  echo "Creating new PO file $@"; \
-	  cp $(POTFILE) $@; \
-	else \
-	  echo "Merging $@ with $(POTFILE)"; \
-	  msgmerge --update --backup=none $@ $(POTFILE); \
-	fi
-
-
-.PHONY: all clean
+.PHONY: all clean locales
 
 # Include generated dependency files
 -include $(DEPS)

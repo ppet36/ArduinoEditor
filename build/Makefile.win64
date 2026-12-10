@@ -115,8 +115,6 @@ LOCDIR_OUT  := $(BUILD_DIR)/localization
 
 LOCALES     := cs_CZ
 
-POTFILE     := $(LOCDIR_SRC)/$(DOMAIN).pot
-
 # wx locale info (use the cross wx-config)
 WX_PREFIX   := $(shell $(WIN64_WX_CONFIG) --prefix 2>/dev/null)
 WX_DATADIR  := $(shell $(WIN64_WX_CONFIG) --datadir 2>/dev/null)
@@ -257,12 +255,6 @@ zip_win64: package_win64
 
 release_win64: installer_win64 zip_win64
 
-$(POTFILE): $(SRCS)
-	mkdir -p $(LOCDIR_SRC)
-	xgettext --language=C++ --keyword=_ \
-	         --from-code=UTF-8 \
-	         -o $@ $(SRCS)
-
 # Build our app catalog into output dir:
 #   $(BUILD_DIR)/localization/cs_CZ/LC_MESSAGES/ArduinoEditor.mo
 $(LOCDIR_OUT)/%/LC_MESSAGES/$(DOMAIN).mo: $(LOCDIR_SRC)/%.po | $(BUILD_DIR)
@@ -297,19 +289,9 @@ locales: \
   $(LOCALES:%=$(LOCDIR_OUT)/%/LC_MESSAGES/$(DOMAIN).mo) \
   $(LOCALES:%=$(LOCDIR_OUT)/%/LC_MESSAGES/wxstd.mo)
 
-update-po: $(LOCALES:%=$(LOCDIR_SRC)/%.po)
+include localization.mk
 
-$(LOCDIR_SRC)/%.po: $(POTFILE)
-	@if [ ! -f "$@" ]; then \
-	  echo "Creating new PO file $@"; \
-	  cp $(POTFILE) $@; \
-	else \
-	  echo "Merging $@ with $(POTFILE)"; \
-	  msgmerge --update --backup=none $@ $(POTFILE); \
-	fi
-
-
-.PHONY: win64 clean release_win64 package_win64 installer_win64 sign_win64 zip_win64 locales update-po
+.PHONY: win64 clean release_win64 package_win64 installer_win64 sign_win64 zip_win64 locales
 
 # Include generated dependency files
 -include $(WIN64_DEPS)
