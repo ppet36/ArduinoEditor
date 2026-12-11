@@ -28,6 +28,7 @@
 #include "ard_diff.hpp"
 #include "ard_filestree.hpp"
 #include "ard_finsymdlg.hpp"
+#include "ard_findsketchdlg.hpp"
 #include "ard_initbrdsel.hpp"
 #include "ard_renamedlg.hpp"
 #include "ard_setdlg.hpp"
@@ -71,6 +72,7 @@ enum {
   ID_MENU_NAV_BACK,
   ID_MENU_NAV_FORWARD,
   ID_MENU_NAV_FIND_SYMBOL,
+  ID_MENU_NAV_FIND_IN_SKETCH,
   ID_MENU_PROJECT_CLEAN,
   ID_MENU_PROJECT_BUILD,
   ID_MENU_PROJECT_UPLOAD,
@@ -1365,6 +1367,43 @@ void ArduinoEditorFrame::OnFindSymbol(wxCommandEvent &WXUNUSED(event)) {
 
   m_findSymbolDlg->Show();
   m_findSymbolDlg->Raise();
+}
+
+void ArduinoEditorFrame::OnFindInSketch(wxCommandEvent &WXUNUSED(event)) {
+  if (!arduinoCli || arduinoCli->GetSketchPath().empty()) {
+    return;
+  }
+
+  std::vector<SketchFileBuffer> files;
+  CollectEditorSources(files);
+  files.erase(std::remove_if(files.begin(), files.end(), [this](const SketchFileBuffer &file) {
+                return !IsProjectFile(file.filename);
+              }),
+              files.end());
+  std::sort(files.begin(), files.end(), [](const SketchFileBuffer &a, const SketchFileBuffer &b) {
+    return a.filename < b.filename;
+  });
+
+  if (!m_findInSketchDlg) {
+    m_findInSketchDlg = new FindSketchDialog(this);
+  }
+  if (m_findInSketchDlg->SearchSketch(arduinoCli->GetSketchPath(), files) != wxID_OK) {
+    return;
+  }
+
+  const auto &match = m_findInSketchDlg->GetMatch();
+  auto *origin = GetCurrentEditor();
+  auto *destination = FindEditorWithFile(match.target.file, /*allowCreate=*/true);
+  if (!destination) {
+    return;
+  }
+  if (origin) {
+    int line, column;
+    origin->GetCurrentCursor(line, column);
+    PushNavLocation(origin->GetFilePath(), line, column);
+  }
+  ActivateEditor(destination, match.target.line, match.target.column);
+  destination->SelectSearchMatch(match.target.line, match.target.column, match.length);
 }
 
 void ArduinoEditorFrame::OnSymbolActivated(ArduinoSymbolActivatedEvent &evt) {
@@ -3032,6 +3071,12 @@ wxMenuBar *ArduinoEditorFrame::CreateMenuBar() {
                      _("Find and navigate to any symbol in the current sketch"),
                      wxAEArt::Find);
 
+  AddMenuItemWithArt(navMenu,
+                     ID_MENU_NAV_FIND_IN_SKETCH,
+                     _("Find in sketch...\tCtrl+Shift+F"),
+                     _("Search for text in the current sketch"),
+                     wxAEArt::Find);
+
   navMenu->AppendSeparator();
 
   AddMenuItemWithArt(navMenu,
@@ -3177,6 +3222,7 @@ wxMenuBar *ArduinoEditorFrame::CreateMenuBar() {
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnNavBack, this, ID_MENU_NAV_BACK);
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnNavForward, this, ID_MENU_NAV_FORWARD);
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnFindSymbol, this, ID_MENU_NAV_FIND_SYMBOL);
+  Bind(wxEVT_MENU, &ArduinoEditorFrame::OnFindInSketch, this, ID_MENU_NAV_FIND_IN_SKETCH);
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnShowLibraryManager, this, ID_MENU_LIBRARY_MANAGER);
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnShowCoreManager, this, ID_MENU_CORE_MANAGER);
   Bind(wxEVT_MENU, &ArduinoEditorFrame::OnToolsExportHex, this, ID_MENU_TOOLS_EXPORT_HEX);
@@ -4271,6 +4317,7 @@ void ArduinoEditorFrame::OnSysColoursChanged(wxSysColourChangedEvent &evt) {
   ReplaceMenuItemBitmap(ID_MENU_NAV_BACK, wxAEArt::GoBack);
   ReplaceMenuItemBitmap(ID_MENU_NAV_FORWARD, wxAEArt::GoForward);
   ReplaceMenuItemBitmap(ID_MENU_NAV_FIND_SYMBOL, wxAEArt::Find);
+  ReplaceMenuItemBitmap(ID_MENU_NAV_FIND_IN_SKETCH, wxAEArt::Find);
   ReplaceMenuItemBitmap(ID_MENU_LIBRARY_MANAGER, wxAEArt::ListView);
   ReplaceMenuItemBitmap(ID_MENU_CORE_MANAGER, wxAEArt::DevBoard);
   ReplaceMenuItemBitmap(ID_MENU_TOOLS_EXPORT_HEX, wxAEArt::FileSaveAs);

@@ -238,6 +238,7 @@ public:
 
   void Goto(int line, int column);               // 1-based
   void GetCurrentCursor(int &line, int &column); // 1-based
+  void SelectSearchMatch(int line, int column, int length);
 
   void FlashLine(int line);
   void ClearDiagnosticsIndicators();

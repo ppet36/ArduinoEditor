@@ -63,6 +63,8 @@ enum CurrentAction {
 class SketchFilesPanel;
 class ArduinoCliDiagnosticsDialog;
 
+class FindSketchDialog;
+
 class ArduinoEditorFrame : public wxFrame {
 private:
   static constexpr int MAX_RECENT_SKETCHES = 10;
@@ -155,6 +157,7 @@ private:
 
   // symbol search
   FindSymbolDialog *m_findSymbolDlg = nullptr;
+  FindSketchDialog *m_findInSketchDlg = nullptr;
   void OnSymbolActivated(ArduinoSymbolActivatedEvent &evt);
 
   ArduinoLibraryManagerFrame *m_libManager = nullptr;
@@ -223,6 +226,7 @@ private:
   void OnNavBack(wxCommandEvent &event);
   void OnNavForward(wxCommandEvent &event);
   void OnFindSymbol(wxCommandEvent &event);
+  void OnFindInSketch(wxCommandEvent &event);
 
   // Project menu
   void OnProjectClean(wxCommandEvent &event);

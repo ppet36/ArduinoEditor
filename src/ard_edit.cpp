@@ -2807,6 +2807,16 @@ void ArduinoEditor::Goto(int line, int column) {
   }
 }
 
+void ArduinoEditor::SelectSearchMatch(int line, int column, int length) {
+  if (line > m_editor->GetLineCount()) {
+    return;
+  }
+  const int lineEnd = m_editor->GetLineEndPosition(line - 1);
+  const int start = std::min(m_editor->PositionFromLine(line - 1) + column - 1, lineEnd);
+  m_editor->SetSelection(start, std::min(start + length, lineEnd));
+  m_editor->SetFocus();
+}
+
 void ArduinoEditor::GetCurrentCursor(int &line, int &column) {
   int pos = m_editor->GetCurrentPos();
   line = m_editor->LineFromPosition(pos) + 1; // libclang is 1-based

@@ -1593,6 +1593,12 @@ msgstr ""
 msgid "Filter libraries..."
 msgstr ""
 
+msgid "Find in sketch"
+msgstr ""
+
+msgid "Find in sketch...\tCtrl+Shift+F"
+msgstr ""
+
 msgid "Find"
 msgstr ""
 
@@ -1950,6 +1956,9 @@ msgstr ""
 msgid "Invalid input"
 msgstr ""
 
+msgid "Invalid regular expression."
+msgstr ""
+
 msgid "JSON files (*.json)|*.json|All files|*.*"
 msgstr ""
 
@@ -2114,6 +2123,13 @@ msgstr ""
 msgid "Manage Arduino libraries"
 msgstr ""
 
+msgid "Match case"
+msgstr ""
+
+#, c-format
+msgid "Matches: %d"
+msgstr ""
+
 msgid "Maximum AI iterations:"
 msgstr ""
 
@@ -2223,6 +2239,9 @@ msgstr ""
 msgid "No identifier under the cursor."
 msgstr ""
 
+msgid "No matches found."
+msgstr ""
+
 msgid "No matching occurrences to rename were found."
 msgstr ""
 
@@ -2316,6 +2335,9 @@ msgid "Open file"
 msgstr ""
 
 msgid "Open in file browser"
+msgstr ""
+
+msgid "Open match"
 msgstr ""
 
 msgid "Open on GitHub"
@@ -2459,6 +2481,12 @@ msgstr ""
 msgid "Refresh port list"
 msgstr ""
 
+msgid "Regular expression is too complex."
+msgstr ""
+
+msgid "Regular expression"
+msgstr ""
+
 msgid "Reload"
 msgstr ""
 
@@ -2577,6 +2605,12 @@ msgid "Save the current file"
 msgstr ""
 
 msgid "Saved..."
+msgstr ""
+
+msgid "Search for text in the current sketch"
+msgstr ""
+
+msgid "Search"
 msgstr ""
 
 msgid "Search:"
@@ -2715,6 +2749,10 @@ msgid "Show timestamps"
 msgstr ""
 
 msgid "Show whitespace:"
+msgstr ""
+
+#, c-format
+msgid "Showing first %d matches."
 msgstr ""
 
 msgid "Shows list of all project-wide symbol occurrences."
@@ -3227,6 +3265,9 @@ msgid "Whitespace:"
 msgstr ""
 
 msgid "Whole project"
+msgstr ""
+
+msgid "Whole words only"
 msgstr ""
 
 msgid "Word wrap:"

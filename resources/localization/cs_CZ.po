@@ -1995,6 +1995,12 @@ msgstr "Filtrovat desky..."
 msgid "Filter libraries..."
 msgstr "Filtrovat knihovny..."
 
+msgid "Find in sketch"
+msgstr "Hledat ve sketchi"
+
+msgid "Find in sketch...\tCtrl+Shift+F"
+msgstr "Hledat ve sketchi...\tCtrl+Shift+F"
+
 msgid "Find"
 msgstr "Najít"
 
@@ -2394,6 +2400,9 @@ msgstr "Neplatný název složky."
 msgid "Invalid input"
 msgstr "Chybný vstup"
 
+msgid "Invalid regular expression."
+msgstr "Neplatný regulární výraz."
+
 msgid "JSON files (*.json)|*.json|All files|*.*"
 msgstr "JSON soubory (*.json)|*.json|Všechny soubory (*.*)|*.*"
 
@@ -2562,6 +2571,13 @@ msgstr "Spravujte Arduino desky (cores)"
 msgid "Manage Arduino libraries"
 msgstr "Spravovat Arduino knihovny"
 
+msgid "Match case"
+msgstr "Rozlišovat velikost písmen"
+
+#, c-format
+msgid "Matches: %d"
+msgstr "Počet výskytů: %d"
+
 msgid "Maximum AI iterations:"
 msgstr "Maximální počet AI iterací:"
 
@@ -2682,6 +2698,9 @@ msgstr "Není žádná funkce či metoda, která potřebuje dokumentaci."
 msgid "No identifier under the cursor."
 msgstr "Pod kurzorem není identifikátor."
 
+msgid "No matches found."
+msgstr "Nenalezen žádný výskyt."
+
 msgid "No matching occurrences to rename were found."
 msgstr "Žádné odpovídající výskyty pro přejmenování nebyly nalezeny."
 
@@ -2780,6 +2799,9 @@ msgstr "Otevřít soubor"
 
 msgid "Open in file browser"
 msgstr "Otevřít ve správci souborů"
+
+msgid "Open match"
+msgstr "Přejít na výskyt"
 
 msgid "Open on GitHub"
 msgstr "Otevřít verzi na GitHubu"
@@ -2930,6 +2952,12 @@ msgstr "Refaktoring"
 msgid "Refresh port list"
 msgstr "Obnovit seznam portů"
 
+msgid "Regular expression is too complex."
+msgstr "Regulární výraz je příliš složitý."
+
+msgid "Regular expression"
+msgstr "Regulární výraz"
+
 msgid "Reload"
 msgstr "Načíst znovu"
 
@@ -3051,6 +3079,12 @@ msgstr "Uložit aktuální soubor"
 
 msgid "Saved..."
 msgstr "Uloženo..."
+
+msgid "Search for text in the current sketch"
+msgstr "Vyhledat text v aktuálním sketchi"
+
+msgid "Search"
+msgstr "Hledat"
 
 msgid "Search:"
 msgstr "Hledat:"
@@ -3194,6 +3228,10 @@ msgstr "Zobrazit časová razítka"
 
 msgid "Show whitespace:"
 msgstr "Zobrazit bílé znaky:"
+
+#, c-format
+msgid "Showing first %d matches."
+msgstr "Zobrazeno prvních %d výskytů."
 
 msgid "Shows list of all project-wide symbol occurrences."
 msgstr "Zobrazí seznam všech výskytů symbolu v celém projektu."
@@ -3796,6 +3834,9 @@ msgstr "Mezery:"
 
 msgid "Whole project"
 msgstr "Celý projekt"
+
+msgid "Whole words only"
+msgstr "Pouze celá slova"
 
 msgid "Word wrap:"
 msgstr "Zalomit slova:"
