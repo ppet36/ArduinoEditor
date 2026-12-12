@@ -113,6 +113,9 @@ make -f Makefile.macos release-pkg-dual \
 
 ### Release packaging (dual-arch)
 
+Each app bundle includes Arduino CLI from the build machine's Homebrew installation.
+Check `arduino-cli version` on each architecture before building the app bundles.
+
 From `build/` (where both `ArduinoEditor-x86_64.app` and `ArduinoEditor-arm64.app` are available):
 
 Create a DMG:
@@ -160,7 +163,7 @@ into `/opt` inside the image:
 
 * wxWidgets 3.3.1 (built from source)
 * prebuilt Clang/LLVM 19.1.7
-* arduino-cli 1.3.1
+* arduino-cli 1.6.0
 
 Build the Docker image (from the repository root):
 
@@ -272,6 +275,9 @@ Notes:
   picks it up (PATH / wx-config selection depends on your Makefile setup).
 
 ### Build
+
+The Raspberry Pi DEB and AppImage both bundle `/usr/local/bin/arduino-cli`.
+Check its version on the build host before packaging.
 
 From the `build/` directory:
 
@@ -397,10 +403,9 @@ cd build
 make -f Makefile.win64 package_win64
 ```
 
-Notes:
-
-* The build expects `arduino-cli.exe` to be present under `third-party/` so it can be bundled into the Windows
-  distribution.
+Packaging downloads Arduino CLI 1.6.0 automatically and caches it in
+`build/third_party/arduino-cli-1.6.0/`. Set `ARDUINO_CLI_VERSION` when invoking
+Make to package a different version.
 
 ### Installer and ZIP
 
