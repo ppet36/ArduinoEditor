@@ -121,7 +121,52 @@ public:
     std::string result = "";
     std::shared_ptr<BlockParser> currentBlockParser = nullptr;
 
-    for (std::string line; std::getline(markdown, line);) {
+    std::string nextLine;
+    auto readNext = [&]() {
+      if (!std::getline(markdown, nextLine))
+        return false;
+      if (!nextLine.empty() && nextLine.back() == '\r')
+        nextLine.pop_back();
+      return true;
+    };
+    bool hasNext = readNext();
+    const bool tablesEnabled = !config || (config->enabledParsers & types::TABLE_PARSER) != 0;
+    while (hasNext) {
+      std::string line = std::move(nextLine);
+      hasNext = readNext();
+      if (tablesEnabled &&
+          (!currentBlockParser || dynamic_cast<ParagraphParser *>(currentBlockParser.get()))) {
+        PipeTable table;
+        const auto cells = PipeTable::SplitRow(line);
+        if (!cells.empty() && dynamic_cast<ParagraphParser *>(getBlockParserForLine(line).get())) {
+          const bool multiline = hasNext && table.Start(cells, PipeTable::SplitRow(nextLine));
+          const auto first = line.find_first_not_of(" \t");
+          const auto last = line.find_last_not_of(" \t");
+          const bool flattened = !multiline && line[first] == '|' && line[last] == '|' &&
+                                 table.StartFlattened(cells);
+          if (multiline || flattened) {
+            if (currentBlockParser) {
+              std::string closingLine;
+              currentBlockParser->AddLine(closingLine);
+              result += currentBlockParser->GetResult().str();
+              currentBlockParser.reset();
+            }
+            if (multiline) {
+              hasNext = readNext(); // Skip the delimiter row.
+              while (hasNext) {
+                auto row = PipeTable::SplitRow(nextLine);
+                if (row.empty() || !dynamic_cast<ParagraphParser *>(getBlockParserForLine(nextLine).get()))
+                  break;
+                table.AddRow(std::move(row));
+                hasNext = readNext();
+              }
+            }
+            result += table.Render([this](std::string &cell) { runLineParser(cell); });
+            continue;
+          }
+        }
+      }
+
       if (!currentBlockParser) {
         currentBlockParser = getBlockParserForLine(line);
       }
