@@ -49,13 +49,18 @@ public:
 
   void AppendMarkdown(const wxString &markdown, AiMarkdownRole role, const wxString &info = wxEmptyString, const wxString &time = wxEmptyString);
 
+  void SetAssistantPreview(const wxString &markdown);
+  void FinishAssistantPreview(const wxString &markdown = wxEmptyString,
+                              const wxString &info = wxEmptyString,
+                              const wxString &time = wxEmptyString);
+
   void SetBaseFonts(const wxString &normalFace,
                     const wxString &fixedFace,
                     const int *sizes = nullptr);
 
 private:
   struct MdMsg {
-    wxString markdown;
+    wxString html;
     AiMarkdownRole role;
     wxString info;
     wxString time;
@@ -63,6 +68,9 @@ private:
 
   wxHtmlWindow *m_html{nullptr};
   std::vector<MdMsg> m_msgs;
+  wxString m_assistantPreview;
+
+  void RenderPreservingScroll();
 
   void InitHtmlCtrl();
   wxString BuildFullHtmlFromMessages() const;

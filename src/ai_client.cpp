@@ -32,7 +32,6 @@
 #include <string>
 
 #include <nlohmann/json.hpp>
-#include <sstream>
 #include <map>
 
 #include <cstdio>
@@ -63,14 +62,27 @@ void EnsureCurlInitialized() {
   });
 }
 
+struct CurlResponse {
+  CURL *curl;
+  const std::function<void(std::string_view)> &onBytes;
+  std::string body;
+};
+
 size_t CurlWriteCallback(char *ptr, size_t size, size_t nmemb, void *userdata) {
   const size_t total = size * nmemb;
-  if (!userdata || total == 0)
+  auto &response = *static_cast<CurlResponse *>(userdata);
+  try {
+    response.body.append(ptr, total);
+    if (response.onBytes) {
+      long status = 0;
+      curl_easy_getinfo(response.curl, CURLINFO_RESPONSE_CODE, &status);
+      if (status >= 200 && status < 300)
+        response.onBytes({ptr, total});
+    }
     return total;
-
-  auto *out = static_cast<std::string *>(userdata);
-  out->append(ptr, total);
-  return total;
+  } catch (...) {
+    return 0;
+  }
 }
 
 static bool ParseExtraJsonObject(const wxString &s, json &out, wxString *errOut) {
@@ -794,7 +806,8 @@ bool HttpPostWithCurl(const AiSettings &settings,
                       const wxString &bodyJson,
                       const wxString &apiKey,
                       wxString &responseOut,
-                      wxString *errorOut, std::atomic_bool *canceled) {
+                      wxString *errorOut, std::atomic_bool *canceled,
+                      const std::function<void(std::string_view)> &onBytes) {
   responseOut.clear();
 
   EnsureCurlInitialized();
@@ -821,7 +834,8 @@ bool HttpPostWithCurl(const AiSettings &settings,
 
   APP_TRACE_LOG("AICLI: REQ JSON:\n%s", body.c_str());
 
-  std::string responseBody;
+  CurlResponse response{curl, onBytes, {}};
+  auto &responseBody = response.body;
 
   curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
   curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
@@ -830,7 +844,7 @@ bool HttpPostWithCurl(const AiSettings &settings,
   curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)body.size());
 
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, CurlWriteCallback);
-  curl_easy_setopt(curl, CURLOPT_WRITEDATA, &responseBody);
+  curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
 
   curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
 
@@ -912,10 +926,9 @@ bool HttpPostWithCurl(const AiSettings &settings,
 
     std::this_thread::sleep_for(std::chrono::milliseconds(backoffMs));
 
-    curl_slist_free_all(headers);
-    curl_easy_cleanup(curl);
-
     if (res != CURLE_OK) {
+      curl_slist_free_all(headers);
+      curl_easy_cleanup(curl);
       if (errorOut) {
         *errorOut = _("HTTP request failed: ") +
                     wxString::FromUTF8(curl_easy_strerror(res));
@@ -1205,31 +1218,89 @@ bool AiClient::SimpleChatAsync(const wxString &systemPrompt,
   return true;
 }
 
-// Convert a complete SSE exchange to the same shape as the non-streaming response.
-static json DecodeToolStream(const wxString &body, bool responses) {
-  std::istringstream lines(wxToStd(body));
+namespace {
+
+// Decode transport chunks into SSE events and retain the final tool response.
+class ToolStreamDecoder {
+public:
+  ToolStreamDecoder(bool responses, const AiClient::TextDelta &onText)
+      : responses(responses), onText(onText) {}
+
+  void Feed(std::string_view bytes) {
+    if (!started) {
+      const auto first = bytes.find_first_not_of(" \t\r\n");
+      if (first == std::string_view::npos)
+        return;
+      jsonBody = bytes[first] == '{';
+      started = true;
+    }
+    if (jsonBody)
+      return;
+
+    for (char ch : bytes) {
+      if (done)
+        break;
+      if (ch == '\n' && afterCr) {
+        afterCr = false;
+        continue;
+      }
+      afterCr = ch == '\r';
+      if (afterCr || ch == '\n') {
+        ReadLine();
+        line.clear();
+      } else {
+        line += ch;
+      }
+    }
+  }
+
+  bool IsJsonBody() const { return jsonBody; }
+
+  json Finish() {
+    if (responses && completed.is_object())
+      return completed;
+    if (responses || !done || (finish != "stop" && finish != "tool_calls"))
+      throw std::runtime_error("AI stream ended before a complete response");
+    json message = {{"role", "assistant"}, {"content", text}};
+    if (!toolCalls.empty()) {
+      if (finish != "tool_calls")
+        throw std::runtime_error("AI stream did not complete its tool calls");
+      message["tool_calls"] = json::array();
+      for (auto &entry : toolCalls)
+        message["tool_calls"].push_back(std::move(entry.second));
+    }
+    return {{"choices", json::array({{{"message", std::move(message)}, {"finish_reason", finish}}})},
+            {"usage", usage}};
+  }
+
+private:
+  bool responses;
+  const AiClient::TextDelta &onText;
+  bool started = false, jsonBody = false, done = false, afterCr = false;
   std::string line, data, text, finish;
   json completed, usage;
   std::map<int, json> toolCalls;
-  bool done = false;
-  while (std::getline(lines, line)) {
-    if (!line.empty() && line.back() == '\r')
-      line.pop_back();
+
+  void Publish(const std::string &part) {
+    if (onText && !part.empty())
+      onText(wxString::FromUTF8(part));
+  }
+
+  void ReadLine() {
     if (line.compare(0, 5, "data:") == 0) {
-      auto value = line.substr(5);
-      if (!value.empty() && value.front() == ' ')
-        value.erase(0, 1);
+      size_t start = line.size() > 5 && line[5] == ' ' ? 6 : 5;
       if (!data.empty())
         data += '\n';
-      data += value;
-      continue;
+      data.append(line, start, std::string::npos);
+      return;
     }
     if (!line.empty() || data.empty())
-      continue;
+      return;
     if (data == "[DONE]") {
       done = true;
-      break;
+      return;
     }
+
     const auto event = json::parse(data);
     data.clear();
     if (event.contains("error") || event.value("type", "") == "error")
@@ -1240,7 +1311,9 @@ static json DecodeToolStream(const wxString &body, bool responses) {
         completed = event.at("response");
       else if (type == "response.failed" || type == "response.incomplete")
         throw std::runtime_error("Responses stream did not complete");
-      continue;
+      else if (type == "response.output_text.delta" || type == "response.refusal.delta")
+        Publish(event.at("delta").get<std::string>());
+      return;
     }
     if (event.contains("usage") && event.at("usage").is_object())
       usage = event.at("usage");
@@ -1250,8 +1323,11 @@ static json DecodeToolStream(const wxString &body, bool responses) {
       if (choice.contains("finish_reason") && choice.at("finish_reason").is_string())
         finish = choice.at("finish_reason").get<std::string>();
       const auto delta = choice.value("delta", json::object());
-      if (delta.contains("content") && delta.at("content").is_string())
-        text += delta.at("content").get<std::string>();
+      if (delta.contains("content") && delta.at("content").is_string()) {
+        const auto part = delta.at("content").get<std::string>();
+        text += part;
+        Publish(part);
+      }
       for (const auto &fragment : delta.value("tool_calls", json::array())) {
         const int index = fragment.at("index").get<int>();
         if (index < 0 || index >= 16)
@@ -1269,26 +1345,13 @@ static json DecodeToolStream(const wxString &body, bool responses) {
       }
     }
   }
+};
 
-  if (responses && completed.is_object())
-    return completed;
-  if (responses || !done || (finish != "stop" && finish != "tool_calls"))
-    throw std::runtime_error("AI stream ended before a complete response");
-  json message = {{"role", "assistant"}, {"content", text}};
-  if (!toolCalls.empty()) {
-    if (finish != "tool_calls")
-      throw std::runtime_error("AI stream did not complete its tool calls");
-    message["tool_calls"] = json::array();
-    for (auto &entry : toolCalls)
-      message["tool_calls"].push_back(std::move(entry.second));
-  }
-  return {{"choices", json::array({{{"message", std::move(message)}, {"finish_reason", finish}}})},
-          {"usage", usage}};
-}
+} // namespace
 
 std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
-    const json &request, std::shared_ptr<std::atomic_bool> canceled) const {
-  std::packaged_task<HttpResult()> task([settings = m_settings, request, canceled = std::move(canceled)] {
+    const json &request, std::shared_ptr<std::atomic_bool> canceled, TextDelta onText) const {
+  std::packaged_task<HttpResult()> task([settings = m_settings, request, canceled = std::move(canceled), onText = std::move(onText)] {
     HttpResult result;
     json extra;
     if (!ParseExtraJsonObject(settings.extraRequestJson, extra, &result.error))
@@ -1296,7 +1359,8 @@ std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
 
     json body = request;
     body["model"] = wxToStd(settings.model);
-    body["stream"] = extra.value("stream", false);
+    const bool stream = extra.value("stream", static_cast<bool>(onText));
+    body["stream"] = stream;
     const bool responses = settings.httpFormat == AiHttpFormat::Responses;
     if (responses) {
       body["store"] = false;
@@ -1306,11 +1370,28 @@ std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
                                        "instructions", "messages", "tools",
                                        "previous_response_id", "conversation"});
     AiClient client(settings);
-    if (!client.DoHttpPost(wxString::FromUTF8(body.dump()), result.body, &result.error, canceled.get())) {
+    ToolStreamDecoder decoder(responses, onText);
+    std::exception_ptr streamError;
+    std::function<void(std::string_view)> onBytes;
+    if (stream) {
+      onBytes = [&](std::string_view bytes) {
+        try {
+          decoder.Feed(bytes);
+        } catch (...) {
+          streamError = std::current_exception();
+          throw;
+        }
+      };
+    }
+    const bool success = client.DoHttpPost(wxString::FromUTF8(body.dump()), result.body, &result.error,
+                                           canceled.get(), onBytes);
+    if (streamError)
+      std::rethrow_exception(streamError);
+    if (!success) {
       if (result.error.IsEmpty())
         result.error = _("HTTP request failed.");
-    } else if (body.at("stream") == true && !TrimCopy(result.body).StartsWith(wxT("{"))) {
-      result.body = wxString::FromUTF8(DecodeToolStream(result.body, responses).dump());
+    } else if (stream && !decoder.IsJsonBody()) {
+      result.body = wxString::FromUTF8(decoder.Finish().dump());
     }
     return result;
   });
@@ -1321,7 +1402,8 @@ std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
 
 bool AiClient::DoHttpPost(const wxString &bodyJson,
                           wxString &responseOut,
-                          wxString *errorOut, std::atomic_bool *canceled) const {
+                          wxString *errorOut, std::atomic_bool *canceled,
+                          const std::function<void(std::string_view)> &onBytes) const {
   responseOut.clear();
 
   wxString apiKey;
@@ -1336,7 +1418,7 @@ bool AiClient::DoHttpPost(const wxString &bodyJson,
     APP_DEBUG_LOG("AICLI: Endpoint %s has no authentication.", wxToStd(m_settings.endpointUrl).c_str());
   }
 
-  return HttpPostWithCurl(m_settings, bodyJson, apiKey, responseOut, errorOut, canceled);
+  return HttpPostWithCurl(m_settings, bodyJson, apiKey, responseOut, errorOut, canceled, onBytes);
 }
 
 bool AiClient::ExtractAssistantText(const wxString &responseJson,

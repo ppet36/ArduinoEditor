@@ -52,6 +52,8 @@ private:
   std::string m_pendingSelectSessionId; // one-shot forced selection (e.g. after title update)
 
   wxTimer m_refreshTimer;
+  wxTimer m_streamTimer;
+  wxString m_pendingPreview;
 
   bool m_isBusy{false};
   bool m_hasStreamingOutput{false};
@@ -89,4 +91,5 @@ private:
   void OnChatError(wxThreadEvent &event);
   void OnSessionTitleUpdated(wxThreadEvent &event);
   void OnChatProgress(wxThreadEvent &event);
+  void OnStreamTimer(wxTimerEvent &event);
 };

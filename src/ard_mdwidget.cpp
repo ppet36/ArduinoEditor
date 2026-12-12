@@ -55,9 +55,7 @@ static wxString ArduinoMarkdown_HtmlEscape(const wxString &s) {
   return out;
 }
 
-wxString ArduinoMarkdown_MarkdownToHtmlFragment(const wxString &input) {
-  std::stringstream markdownInput("");
-
+static wxString MarkdownToHtml(const wxString &input, bool preview) {
   std::shared_ptr<maddy::ParserConfig> config = std::make_shared<maddy::ParserConfig>();
   config->enabledParsers &= ~maddy::types::EMPHASIZED_PARSER; // disable emphasized parser
 
@@ -65,9 +63,13 @@ wxString ArduinoMarkdown_MarkdownToHtmlFragment(const wxString &input) {
 
   std::string md = wxToStd(ArduinoMarkdown_HtmlEscape(input));
   std::istringstream iss(md);
-  std::string htmlOutput = parser->Parse(iss);
+  std::string htmlOutput = parser->Parse(iss, preview);
 
   return wxString::FromUTF8(htmlOutput);
+}
+
+wxString ArduinoMarkdown_MarkdownToHtmlFragment(const wxString &input) {
+  return MarkdownToHtml(input, false);
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -127,6 +129,7 @@ void ArduinoMarkdownPanel::SetBaseFonts(const wxString &normalFace,
 
 void ArduinoMarkdownPanel::Clear() {
   m_msgs.clear();
+  m_assistantPreview.clear();
   Render(false);
 }
 
@@ -214,6 +217,18 @@ wxString ArduinoMarkdownPanel::WrapMessage(const wxString &msgHtml,
   return html;
 }
 
+static wxString MessageHtml(const wxString &markdown, AiMarkdownRole role, bool preview = false) {
+  wxString html = role == AiMarkdownRole::User ? markdown : MarkdownToHtml(markdown, preview);
+#ifdef __APPLE__
+  // wxHtmlWindow can crash when copying some pictorial emojis on macOS.
+  for (size_t i = 0; i < html.length(); ++i) {
+    if (IsDangerousEmoji(html[i]))
+      html[i] = ' ';
+  }
+#endif
+  return html;
+}
+
 wxString ArduinoMarkdownPanel::BuildFullHtmlFromMessages() const {
   wxConfigBase *config = wxConfigBase::Get();
   EditorSettings settings;
@@ -226,26 +241,11 @@ wxString ArduinoMarkdownPanel::BuildFullHtmlFromMessages() const {
   wxColour fg = colors.text;
 
   wxString body;
-  for (const auto &m : m_msgs) {
-    wxString frag;
-    if (m.role == AiMarkdownRole::User) {
-      frag = m.markdown;
-    } else {
-      frag = ArduinoMarkdown_MarkdownToHtmlFragment(m.markdown);
-    }
-
-#ifdef __APPLE__
-    // On Apple, widgets cannot display pictorial emojis and it crashes with SigBus somewhere
-    // in CopyImage. Therefore, it is specially filtered here and replaced with ' '.
-    for (size_t i = 0; i < frag.length(); ++i) {
-      if (IsDangerousEmoji(frag[i])) {
-        frag[i] = ' ';
-      }
-    }
-#endif
-
-    body << WrapMessage(frag, m.role, m.info, m.time) << wxT("\n");
-  }
+  for (const auto &message : m_msgs)
+    body << WrapMessage(message.html, message.role, message.info, message.time) << wxT("\n");
+  if (!m_assistantPreview.IsEmpty())
+    body << WrapMessage(MessageHtml(m_assistantPreview, AiMarkdownRole::Assistant, true),
+                        AiMarkdownRole::Assistant, wxEmptyString, wxEmptyString);
 
   wxString html;
   html << wxT("<html><body bgcolor=\"") << ColorToHex(bg)
@@ -254,7 +254,6 @@ wxString ArduinoMarkdownPanel::BuildFullHtmlFromMessages() const {
        << body
        << wxT("</body></html>");
 
-  APP_DEBUG_LOG("MDW: HTML=\n%s", wxToStd(html).c_str());
   return html;
 }
 
@@ -286,8 +285,33 @@ void ArduinoMarkdownPanel::AppendMarkdown(const wxString &markdown,
                                           AiMarkdownRole role,
                                           const wxString &info,
                                           const wxString &time) {
-  m_msgs.push_back({markdown, role, info, time});
+  m_msgs.push_back({MessageHtml(markdown, role), role, info, time});
   Render(true);
+}
+
+void ArduinoMarkdownPanel::SetAssistantPreview(const wxString &markdown) {
+  m_assistantPreview = markdown;
+  RenderPreservingScroll();
+}
+
+void ArduinoMarkdownPanel::FinishAssistantPreview(const wxString &markdown,
+                                                 const wxString &info,
+                                                 const wxString &time) {
+  m_assistantPreview.clear();
+  if (!markdown.IsEmpty())
+    m_msgs.push_back({MessageHtml(markdown, AiMarkdownRole::Assistant), AiMarkdownRole::Assistant, info, time});
+  RenderPreservingScroll();
+}
+
+void ArduinoMarkdownPanel::RenderPreservingScroll() {
+  int x, y, xUnit, yUnit;
+  m_html->GetViewStart(&x, &y);
+  m_html->GetScrollPixelsPerUnit(&xUnit, &yUnit);
+  const int height = m_html->GetClientSize().GetHeight();
+  const bool atBottom = m_html->GetVirtualSize().GetHeight() <= y * yUnit + height + 2 * yUnit;
+
+  m_html->SetPage(BuildFullHtmlFromMessages());
+  m_html->Scroll(x, atBottom && yUnit > 0 ? m_html->GetVirtualSize().GetHeight() / yUnit : y);
 }
 
 void ArduinoMarkdownPanel::OnHtmlLinkClicked(wxHtmlLinkEvent &event) {

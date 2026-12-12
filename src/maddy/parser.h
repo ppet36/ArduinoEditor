@@ -117,7 +117,7 @@ public:
    * @param {const std::istream&} markdown
    * @return {std::string} HTML
    */
-  std::string Parse(std::istream &markdown) const {
+  std::string Parse(std::istream &markdown, bool closeOpenCodeBlock = false) const {
     std::string result = "";
     std::shared_ptr<BlockParser> currentBlockParser = nullptr;
 
@@ -138,8 +138,9 @@ public:
 
     // make sure, that all parsers are finished
     if (currentBlockParser) {
-      std::string emptyLine = "";
-      currentBlockParser->AddLine(emptyLine);
+      const bool openCodeBlock = closeOpenCodeBlock && dynamic_cast<CodeBlockParser *>(currentBlockParser.get());
+      std::string closingLine = openCodeBlock ? "```" : "";
+      currentBlockParser->AddLine(closingLine);
       if (currentBlockParser->IsFinished()) {
         result += currentBlockParser->GetResult().str();
         currentBlockParser = nullptr;

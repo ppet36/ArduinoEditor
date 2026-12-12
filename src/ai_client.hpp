@@ -20,9 +20,11 @@
 
 #include "ard_setdlg.hpp"
 #include <wx/string.h>
+#include <functional>
 #include <future>
 #include <memory>
 #include <nlohmann/json_fwd.hpp>
+#include <string_view>
 
 class AiClient {
 public:
@@ -45,8 +47,10 @@ public:
     wxString body;
     wxString error;
   };
+  using TextDelta = std::function<void(const wxString &)>;
   std::future<HttpResult> RequestToolTurn(const nlohmann::json &request,
-                                          std::shared_ptr<std::atomic_bool> canceled) const;
+                                          std::shared_ptr<std::atomic_bool> canceled,
+                                          TextDelta onText) const;
 
   // Validates that s is empty OR valid JSON object.
   // If errorOut != nullptr, fills it with a human readable error.
@@ -68,7 +72,8 @@ private:
   bool DoHttpPost(const wxString &bodyJson,
                   wxString &responseOut,
                   wxString *errorOut = nullptr,
-                  std::atomic_bool *canceled = nullptr) const;
+                  std::atomic_bool *canceled = nullptr,
+                  const std::function<void(std::string_view)> &onBytes = {}) const;
 
   bool ExtractAssistantText(const wxString &responseJson,
                             wxString &assistantText,

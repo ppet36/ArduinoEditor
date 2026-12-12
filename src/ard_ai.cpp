@@ -31,6 +31,7 @@
 #include <filesystem>
 #include <climits>
 #include <map>
+#include <mutex>
 #include <wx/socket.h>
 #include <wx/process.h>
 #include <wx/stream.h>
@@ -1068,6 +1069,14 @@ struct ArduinoAiActions::LocalMcp {
 };
 
 struct ArduinoAiActions::HttpToolTurn {
+  struct StreamText {
+    std::mutex mutex;
+    wxString text;
+    bool changed = false;
+  };
+
+  std::shared_ptr<StreamText> stream;
+
   bool responses = false;
   AiSettings settings;
   std::string root;
@@ -1076,6 +1085,23 @@ struct ArduinoAiActions::HttpToolTurn {
   std::future<AiClient::HttpResult> pending;
   std::shared_ptr<std::atomic_bool> canceled = std::make_shared<std::atomic_bool>(false);
   ~HttpToolTurn() { canceled->store(true); }
+
+  void StartRequest() {
+    stream = std::make_shared<StreamText>();
+    pending = AiClient(settings).RequestToolTurn(request, canceled, [output = stream](const wxString &delta) {
+      std::lock_guard<std::mutex> lock(output->mutex);
+      output->text += delta;
+      output->changed = true;
+    });
+  }
+
+  wxString TakeProgress() {
+    std::lock_guard<std::mutex> lock(stream->mutex);
+    if (!stream->changed)
+      return {};
+    stream->changed = false;
+    return stream->text;
+  }
 };
 
 ArduinoAiActions::ArduinoAiActions(ArduinoEditor *editor)
@@ -3446,17 +3472,29 @@ void ArduinoAiActions::StartHttpToolTurn(const wxString &context) {
     turn.request["messages"] = json::array({{{"role", "system"}, {"content", instructions}},
                                            std::move(message)});
   }
-  turn.pending = AiClient(turn.settings).RequestToolTurn(turn.request, turn.canceled);
+  turn.StartRequest();
   m_httpToolTimer.Start(50);
 }
 
 void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
-  if (!m_httpToolTurn ||
-      m_httpToolTurn->pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+  if (!m_httpToolTurn)
     return;
 
-  m_httpToolTimer.Stop();
   auto &turn = *m_httpToolTurn;
+  if (turn.pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
+    if (m_editor && turn.root == GetSketchRoot()) {
+      const auto preview = turn.TakeProgress();
+      if (!preview.IsEmpty()) {
+        wxThreadEvent progress(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
+        progress.SetInt(1);
+        progress.SetString(preview);
+        OnAiSimpleChatProgress(progress);
+      }
+    }
+    return;
+  }
+
+  m_httpToolTimer.Stop();
   wxString reply, error;
   int inputTokens = -1, outputTokens = -1, totalTokens = -1;
   try {
@@ -3529,7 +3567,7 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
                 {"tool_call_id", call.at("id")}, {"content", output.dump()}});
           }
         }
-        turn.pending = AiClient(turn.settings).RequestToolTurn(turn.request, turn.canceled);
+        turn.StartRequest();
         m_httpToolTimer.Start(50);
         return;
       }

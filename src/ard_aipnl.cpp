@@ -131,10 +131,11 @@ static wxString GetIntro() {
 
 ArduinoAiChatPanel::ArduinoAiChatPanel(wxWindow *parent, ArduinoAiActions *actions, wxConfigBase *config)
     : wxPanel(parent, wxID_ANY),
-      m_config(config), m_historyPanel(nullptr), m_inputCtrl(nullptr), m_refreshTimer(this), m_isBusy(false), m_actions(actions) {
+      m_config(config), m_historyPanel(nullptr), m_inputCtrl(nullptr), m_refreshTimer(this), m_streamTimer(this), m_isBusy(false), m_actions(actions) {
   InitUi();
 
-  Bind(wxEVT_TIMER, &ArduinoAiChatPanel::OnRefreshTimer, this);
+  Bind(wxEVT_TIMER, &ArduinoAiChatPanel::OnRefreshTimer, this, m_refreshTimer.GetId());
+  Bind(wxEVT_TIMER, &ArduinoAiChatPanel::OnStreamTimer, this, m_streamTimer.GetId());
   Bind(wxEVT_AI_SIMPLE_CHAT_SUCCESS, &ArduinoAiChatPanel::OnChatSuccess, this);
   Bind(wxEVT_AI_SIMPLE_CHAT_ERROR, &ArduinoAiChatPanel::OnChatError, this);
   Bind(wxEVT_AI_SIMPLE_CHAT_PROGRESS, &ArduinoAiChatPanel::OnChatProgress, this);
@@ -628,6 +629,8 @@ void ArduinoAiChatPanel::SetBusyUi(bool busy) {
   }
 
   m_isBusy = false;
+  m_streamTimer.Stop();
+  m_pendingPreview.clear();
 
   m_inputCtrl->SetCaretWidth(1);
   m_inputCtrl->SetReadOnly(false);
@@ -753,6 +756,7 @@ void ArduinoAiChatPanel::SendCurrentInput() {
 
 void ArduinoAiChatPanel::OnChatSuccess(wxThreadEvent &event) {
   const wxString answer = event.GetString();
+  const bool hadPreview = m_streamTimer.IsRunning();
 
   if (m_inputCtrl) {
     SetBusyUi(false);
@@ -804,11 +808,15 @@ void ArduinoAiChatPanel::OnChatSuccess(wxThreadEvent &event) {
     const wxString trimmedAnswer = TrimCopy(answer);
     const wxString trimmedLastStream = TrimCopy(m_lastStreamingMessage);
 
-    if (!m_hasStreamingOutput) {
+    if (hadPreview) {
+      m_historyPanel->FinishAssistantPreview(answer, info, time);
+    } else if (!m_hasStreamingOutput) {
       m_historyPanel->AppendMarkdown(answer, AiMarkdownRole::Assistant, info, time);
     } else if (trimmedAnswer != trimmedLastStream) {
       m_historyPanel->AppendMarkdown(wxT("\n\n---\n\n") + answer, AiMarkdownRole::Assistant, info, time);
     }
+  } else if (m_historyPanel && hadPreview) {
+    m_historyPanel->FinishAssistantPreview();
   }
 
   m_hasStreamingOutput = false;
@@ -819,6 +827,7 @@ void ArduinoAiChatPanel::OnChatSuccess(wxThreadEvent &event) {
 
 void ArduinoAiChatPanel::OnChatError(wxThreadEvent &event) {
   const wxString err = event.GetString();
+  const bool hadPreview = m_streamTimer.IsRunning();
 
   if (m_inputCtrl) {
     SetBusyUi(false);
@@ -832,6 +841,8 @@ void ArduinoAiChatPanel::OnChatError(wxThreadEvent &event) {
   }
 
   if (m_historyPanel) {
+    if (hadPreview)
+      m_historyPanel->FinishAssistantPreview();
     m_historyPanel->AppendMarkdown(msg, AiMarkdownRole::Error);
   }
 
@@ -903,8 +914,14 @@ void ArduinoAiChatPanel::OnChatProgress(wxThreadEvent &event) {
   }
 
   if (event.GetInt() == 1) {
-    m_inputCtrl->SetText(msg.Right(4000));
-    m_inputCtrl->GotoPos(m_inputCtrl->GetTextLength());
+    if (m_historyPanel) {
+      if (m_streamTimer.IsRunning()) {
+        m_pendingPreview = msg;
+      } else {
+        m_historyPanel->SetAssistantPreview(msg);
+        m_streamTimer.Start(100);
+      }
+    }
     return;
   }
 
@@ -918,5 +935,12 @@ void ArduinoAiChatPanel::OnChatProgress(wxThreadEvent &event) {
     m_historyPanel->AppendMarkdown(msg, AiMarkdownRole::Assistant);
     m_hasStreamingOutput = true;
     m_lastStreamingMessage = msg;
+  }
+}
+
+void ArduinoAiChatPanel::OnStreamTimer(wxTimerEvent &) {
+  if (m_historyPanel && !m_pendingPreview.IsEmpty()) {
+    m_historyPanel->SetAssistantPreview(m_pendingPreview);
+    m_pendingPreview.clear();
   }
 }
