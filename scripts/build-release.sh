@@ -131,7 +131,8 @@ MAC_PKG="$BUILD_DIR/ArduinoEditor-$VERSION-macos.pkg"
 WIN_EXE="$BUILD_DIR/ArduinoEditorSetup-x86_64-$VERSION.exe"
 WIN_ZIP="$BUILD_DIR/ArduinoEditor-Windows-x86_64-$VERSION.zip"
 LINUX_APPIMAGE="$BUILD_DIR/ArduinoEditor-$VERSION-x86_64.AppImage"
-RPI_APPIMAGE="$BUILD_DIR/ArduinoEditor-rpi-aarch64-$VERSION.AppImage"
+RPI_APPIMAGE_NAME="ArduinoEditor-$VERSION-aarch64.AppImage"
+RPI_APPIMAGE="$BUILD_DIR/$RPI_APPIMAGE_NAME"
 RPI_DEB="$BUILD_DIR/arduino-editor_rpi_arm64_$VERSION.deb"
 
 step "macOS Intel bundle"
@@ -176,10 +177,10 @@ file "$LINUX_APPIMAGE" | grep -q 'x86-64' || die "Linux AppImage has the wrong a
 step "Raspberry Pi AppImage and DEB"
 sync_remote "$RPI_HOST" "$RPI_REPO"
 run_remote "$RPI_HOST" \
-    "set -e; cd '$RPI_REPO/build'; make -f Makefile.rpi clean; make -f Makefile.rpi; test -s 'ArduinoEditor-rpi-aarch64-$VERSION.AppImage'; test -s 'arduino-editor_rpi_arm64_$VERSION.deb'; file 'ArduinoEditor-rpi-aarch64-$VERSION.AppImage' | grep -q aarch64; dpkg-deb --info 'arduino-editor_rpi_arm64_$VERSION.deb' >/dev/null"
+    "set -e; cd '$RPI_REPO/build'; make -f Makefile.rpi clean; make -f Makefile.rpi; test -s '$RPI_APPIMAGE_NAME'; test -s 'arduino-editor_rpi_arm64_$VERSION.deb'; file '$RPI_APPIMAGE_NAME' | grep -q aarch64; dpkg-deb --info 'arduino-editor_rpi_arm64_$VERSION.deb' >/dev/null"
 rm -f "$RPI_APPIMAGE" "$RPI_DEB"
 scp "${SSH_OPTS[@]}" \
-    "$RPI_HOST:$RPI_REPO/build/ArduinoEditor-rpi-aarch64-$VERSION.AppImage" \
+    "$RPI_HOST:$RPI_REPO/build/$RPI_APPIMAGE_NAME" \
     "$RPI_HOST:$RPI_REPO/build/arduino-editor_rpi_arm64_$VERSION.deb" \
     "$BUILD_DIR/"
 require_file "$RPI_APPIMAGE"

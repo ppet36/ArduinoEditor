@@ -34,7 +34,7 @@ LOCALE_DEST     := $(APPDIR_SHARE)/locale
 DESKTOP_FILE    := $(APPDIR)/ArduinoEditor.desktop
 ICON_256        := $(APPDIR)/ArduinoEditor.png
 
-APPIMAGE        := $(APP_NAME)-rpi-$(ARCH)-$(AE_VERSION).AppImage
+APPIMAGE        := $(APP_NAME)-$(AE_VERSION)-$(ARCH).AppImage
 APPIMAGETOOL    ?= appimagetool
 
 CXX             ?= g++

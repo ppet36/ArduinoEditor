@@ -113,7 +113,7 @@ ARTIFACT_NAMES=(
     "ArduinoEditorSetup-x86_64-$VERSION.exe"
     "ArduinoEditor-Windows-x86_64-$VERSION.zip"
     "ArduinoEditor-$VERSION-x86_64.AppImage"
-    "ArduinoEditor-rpi-aarch64-$VERSION.AppImage"
+    "ArduinoEditor-$VERSION-aarch64.AppImage"
     "arduino-editor_rpi_arm64_$VERSION.deb"
 )
 ARTIFACTS=()
