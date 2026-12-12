@@ -27,16 +27,13 @@
 #include "ard_ps.hpp"
 
 #include <algorithm>
-#include <nlohmann/json.hpp>
-#include <filesystem>
 #include <climits>
+#include <filesystem>
 #include <map>
 #include <mutex>
-#include <wx/socket.h>
-#include <wx/process.h>
-#include <wx/stream.h>
-#include <sstream>
+#include <nlohmann/json.hpp>
 #include <random>
+#include <sstream>
 #include <thread>
 #include <wx/arrstr.h>
 #include <wx/datetime.h>
@@ -44,7 +41,10 @@
 #include <wx/ffile.h>
 #include <wx/file.h>
 #include <wx/filename.h>
+#include <wx/process.h>
+#include <wx/socket.h>
 #include <wx/stc/stc.h>
+#include <wx/stream.h>
 
 using nlohmann::json;
 
@@ -974,7 +974,7 @@ wxString AiChatUiItem::GetTokenInfo() const {
 
 // -------------------------------------------------------------------------------
 using SketchDiskState = std::map<std::string,
-    std::pair<std::filesystem::file_time_type, uintmax_t>>;
+                                 std::pair<std::filesystem::file_time_type, uintmax_t>>;
 
 static SketchDiskState CaptureSketchDiskState(const std::string &root) {
   namespace fs = std::filesystem;
@@ -1032,7 +1032,11 @@ static wxString DescribeSketchChanges(const SketchDiskState &before, const Sketc
 }
 
 struct ArduinoAiActions::CodexSession {
-  enum class Stage { Idle, Initialize, Thread, Turn, Running };
+  enum class Stage { Idle,
+                     Initialize,
+                     Thread,
+                     Turn,
+                     Running };
   Stage stage = Stage::Idle;
   std::unique_ptr<wxProcess> process;
   long pid = 0;
@@ -2902,12 +2906,11 @@ void ArduinoAiActions::StartCodexTurn(const wxString &userText, const wxString &
     if (session.input.size() > 128 * 1024)
       throw std::runtime_error("Codex input is too large");
     session.deadline = settings.requestTimeout > 0
-        ? std::chrono::steady_clock::now() + std::chrono::seconds(settings.requestTimeout)
-        : std::chrono::steady_clock::time_point::max();
+                           ? std::chrono::steady_clock::now() + std::chrono::seconds(settings.requestTimeout)
+                           : std::chrono::steady_clock::time_point::max();
     if (start) {
       session.stage = CodexSession::Stage::Initialize;
-      session.Request(1, "initialize", {{"clientInfo", {{"name", "arduino_editor"},
-                                                        {"title", "Arduino Editor"}, {"version", "1.0"}}}});
+      session.Request(1, "initialize", {{"clientInfo", {{"name", "arduino_editor"}, {"title", "Arduino Editor"}, {"version", "1.0"}}}});
     } else {
       HandleCodexMessage({{"id", 2}, {"result", {{"thread", {{"id", session.threadId}}}}}});
     }
@@ -2975,8 +2978,7 @@ void ArduinoAiActions::HandleCodexMessage(const json &message) {
     const auto &result = message.at("result");
     if (id == 1 && session.stage == CodexSession::Stage::Initialize) {
       session.Send({{"method", "initialized"}});
-      json params = {{"cwd", session.root}, {"ephemeral", !session.persistent},
-                     {"sandbox", "workspace-write"}, {"approvalPolicy", "on-request"}};
+      json params = {{"cwd", session.root}, {"ephemeral", !session.persistent}, {"sandbox", "workspace-write"}, {"approvalPolicy", "on-request"}};
       if (!session.model.empty())
         params["model"] = session.model;
       session.stage = CodexSession::Stage::Thread;
@@ -2995,10 +2997,7 @@ void ArduinoAiActions::HandleCodexMessage(const json &message) {
       session.threadId = threadId;
       session.stage = CodexSession::Stage::Turn;
       session.Request(3, "turn/start",
-          {{"threadId", session.threadId}, {"cwd", session.root}, {"approvalPolicy", "on-request"},
-           {"input", json::array({{{"type", "text"}, {"text", session.input}}})},
-           {"sandboxPolicy", {{"type", "workspaceWrite"}, {"writableRoots", json::array({session.root})},
-                              {"networkAccess", false}, {"excludeTmpdirEnvVar", true}, {"excludeSlashTmp", true}}}});
+                      {{"threadId", session.threadId}, {"cwd", session.root}, {"approvalPolicy", "on-request"}, {"input", json::array({{{"type", "text"}, {"text", session.input}}})}, {"sandboxPolicy", {{"type", "workspaceWrite"}, {"writableRoots", json::array({session.root})}, {"networkAccess", false}, {"excludeTmpdirEnvVar", true}, {"excludeSlashTmp", true}}}});
     } else if (id == 3 && session.stage == CodexSession::Stage::Turn) {
       session.turnId = result.at("turn").at("id").get<std::string>();
       session.stage = CodexSession::Stage::Running;
@@ -3026,7 +3025,8 @@ void ArduinoAiActions::HandleCodexMessage(const json &message) {
     else {
       const auto failure = turn.value("error", json::object());
       FinishCodexTurn(failure.is_object() ? wxString::FromUTF8(failure.value("message", "Codex turn failed"))
-                                         : _("Codex turn failed."), true);
+                                          : _("Codex turn failed."),
+                      true);
     }
   }
 }
@@ -3112,9 +3112,7 @@ static json EditorTools(bool responses, bool allowPatch = true) {
   const json lineType = {{"type", "integer"}, {"minimum", 1}};
   json tools = json::array();
   auto add = [&](const char *name, const char *description, const json &properties, const json &required) {
-    json function = {{"name", name}, {"description", description}, {"strict", false},
-                     {"parameters", {{"type", "object"}, {"properties", properties},
-                                     {"required", required}, {"additionalProperties", false}}}};
+    json function = {{"name", name}, {"description", description}, {"strict", false}, {"parameters", {{"type", "object"}, {"properties", properties}, {"required", required}, {"additionalProperties", false}}}};
     if (responses) {
       function["type"] = "function";
       tools.push_back(std::move(function));
@@ -3133,8 +3131,8 @@ static json EditorTools(bool responses, bool allowPatch = true) {
       {{"file", stringType}}, {"file"});
   if (allowPatch) {
     add("propose_patch", "Ask the user to review a replacement in an existing sketch file. "
-        "Copy the expected text exactly from the file, with no line labels. "
-        "The expected text must occur exactly once.",
+                         "Copy the expected text exactly from the file, with no line labels. "
+                         "The expected text must occur exactly once.",
         {{"file", stringType}, {"expected", stringType}, {"replacement", stringType}},
         {"file", "expected", "replacement"});
   }
@@ -3163,7 +3161,8 @@ wxString ArduinoAiActions::GetLocalMcpConfiguration() {
 
   return wxString::FromUTF8(json{
       {"url", "http://" + m_localMcp->host + "/mcp"},
-      {"http_headers", {{"Authorization", "Bearer " + m_localMcp->token}}}}.dump(2));
+      {"http_headers", {{"Authorization", "Bearer " + m_localMcp->token}}}}
+                                .dump(2));
 }
 
 nlohmann::json ArduinoAiActions::DispatchMcp(const json &request) {
@@ -3184,9 +3183,9 @@ nlohmann::json ArduinoAiActions::DispatchMcp(const json &request) {
   if (method == "initialize") {
     const auto requested = request.at("params").value("protocolVersion", std::string());
     const auto version = requested == "2025-03-26" || requested == "2025-06-18"
-                             ? requested : "2025-11-25";
-    return result({{"protocolVersion", version}, {"capabilities", {{"tools", json::object()}}},
-                   {"serverInfo", {{"name", "arduino-editor"}, {"version", "1.0"}}}});
+                             ? requested
+                             : "2025-11-25";
+    return result({{"protocolVersion", version}, {"capabilities", {{"tools", json::object()}}}, {"serverInfo", {{"name", "arduino-editor"}, {"version", "1.0"}}}});
   }
   if (method == "tools/list") {
     auto tools = EditorTools(true, false);
@@ -3245,8 +3244,8 @@ void ArduinoAiActions::PollLocalMcp(wxTimerEvent &) {
     server.input.append(chunk, server.peer->LastCount());
     auto respond = [&](const char *status, const std::string &body = {}) {
       server.output = std::string("HTTP/1.1 ") + status +
-          "\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: " +
-          std::to_string(body.size()) + "\r\n\r\n" + body;
+                      "\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: " +
+                      std::to_string(body.size()) + "\r\n\r\n" + body;
     };
     const auto headerEnd = server.input.find("\r\n\r\n");
     if (server.input.size() > 128 * 1024 || (headerEnd == std::string::npos && server.input.size() > 8192)) {
@@ -3378,8 +3377,9 @@ nlohmann::json ArduinoAiActions::RunEditorReadTool(const std::string &name, cons
   frame->CollectEditorSources(m_solveSession.workingFiles);
   auto &files = m_solveSession.workingFiles;
   files.erase(std::remove_if(files.begin(), files.end(), [&](const auto &buffer) {
-    return !IsSketchPath(root, buffer.filename);
-  }), files.end());
+                return !IsSketchPath(root, buffer.filename);
+              }),
+              files.end());
   if (name == "list_sketch_files") {
     json paths = json::array();
     for (const auto &buffer : files) {
@@ -3392,8 +3392,7 @@ nlohmann::json ArduinoAiActions::RunEditorReadTool(const std::string &name, cons
   if (name == "sketch_context") {
     int line = 0, column = 0;
     m_editor->GetCurrentCursor(line, column);
-    return {{"file", wxToStd(GetPromptCurrentFile())}, {"line", line}, {"column", column},
-            {"fqbn", m_editor->arduinoCli ? m_editor->arduinoCli->GetFQBN() : std::string()}};
+    return {{"file", wxToStd(GetPromptCurrentFile())}, {"line", line}, {"column", column}, {"fqbn", m_editor->arduinoCli ? m_editor->arduinoCli->GetFQBN() : std::string()}};
   }
   if (name == "sketch_diagnostics") {
     const auto file = args.at("file").get<std::string>();
@@ -3403,8 +3402,7 @@ nlohmann::json ArduinoAiActions::RunEditorReadTool(const std::string &name, cons
     for (const auto &item : m_editor->completion->GetErrorsFor(NormalizeFilename(root, file))) {
       if (diagnostics.size() >= 100)
         break;
-      diagnostics.push_back({{"line", item.line}, {"column", item.column},
-                             {"severity", item.SeverityString()}, {"message", item.message}});
+      diagnostics.push_back({{"line", item.line}, {"column", item.column}, {"severity", item.SeverityString()}, {"message", item.message}});
     }
     return {{"diagnostics", std::move(diagnostics)}};
   }
@@ -3470,7 +3468,7 @@ void ArduinoAiActions::StartHttpToolTurn(const wxString &context) {
     turn.request["input"] = json::array({std::move(message)});
   } else {
     turn.request["messages"] = json::array({{{"role", "system"}, {"content", instructions}},
-                                           std::move(message)});
+                                            std::move(message)});
   }
   turn.StartRequest();
   m_httpToolTimer.Start(50);
@@ -3561,10 +3559,12 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
           }
           if (turn.responses) {
             turn.request["input"].push_back({{"type", "function_call_output"},
-                {"call_id", call.at("call_id")}, {"output", output.dump()}});
+                                             {"call_id", call.at("call_id")},
+                                             {"output", output.dump()}});
           } else {
             turn.request["messages"].push_back({{"role", "tool"},
-                {"tool_call_id", call.at("id")}, {"content", output.dump()}});
+                                                {"tool_call_id", call.at("id")},
+                                                {"content", output.dump()}});
           }
         }
         turn.StartRequest();
@@ -4609,7 +4609,7 @@ void ArduinoAiActions::AppendAssistantNote(AssistantNoteKind kind,
 }
 
 void ArduinoAiActions::AppendAssistantPlaintextToTranscript(const wxString &text,
-                                                          int inputTokens, int outputTokens, int totalTokens) {
+                                                            int inputTokens, int outputTokens, int totalTokens) {
   wxString t = text;
   t.Trim(true).Trim(false);
   if (t.IsEmpty()) {

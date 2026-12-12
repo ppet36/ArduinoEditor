@@ -170,12 +170,12 @@ enum class AiHttpFormat {
 
 inline AiHttpFormat ParseAiHttpFormat(long value) {
   switch (value) {
-  case 1:
-    return AiHttpFormat::Responses;
-  case 2:
-    return AiHttpFormat::ChatCompletions;
-  default:
-    return AiHttpFormat::Legacy;
+    case 1:
+      return AiHttpFormat::Responses;
+    case 2:
+      return AiHttpFormat::ChatCompletions;
+    default:
+      return AiHttpFormat::Legacy;
   }
 }
 
@@ -186,8 +186,8 @@ struct AiSettings {
   AiSummarizationChatMode summarizeChatSessionMode = noSumarization;
 
   AiProviderType providerType = AiProviderType::HttpApi;
-  wxString id;                       // Model id.
-  wxString name;                     // User name
+  wxString id;   // Model id.
+  wxString name; // User name
   bool nativeTools = false;
   AiHttpFormat httpFormat = AiHttpFormat::Legacy;
   wxString endpointUrl;              // e.q. https://api.openai.com/v1/responses

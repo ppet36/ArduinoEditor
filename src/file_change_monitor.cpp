@@ -195,7 +195,6 @@ void FileChangeMonitor::PollChanges() {
     entry.snapshot = current;
     PostChange(entry, kind);
   }
-
 }
 
 void FileChangeMonitor::OnTimer(wxTimerEvent &event) {

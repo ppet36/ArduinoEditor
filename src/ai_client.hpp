@@ -19,12 +19,12 @@
 #pragma once
 
 #include "ard_setdlg.hpp"
-#include <wx/string.h>
 #include <functional>
 #include <future>
 #include <memory>
 #include <nlohmann/json_fwd.hpp>
 #include <string_view>
+#include <wx/string.h>
 
 class AiClient {
 public:

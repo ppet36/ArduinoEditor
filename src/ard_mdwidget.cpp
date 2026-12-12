@@ -295,8 +295,8 @@ void ArduinoMarkdownPanel::SetAssistantPreview(const wxString &markdown) {
 }
 
 void ArduinoMarkdownPanel::FinishAssistantPreview(const wxString &markdown,
-                                                 const wxString &info,
-                                                 const wxString &time) {
+                                                  const wxString &info,
+                                                  const wxString &time) {
   m_assistantPreview.clear();
   if (!markdown.IsEmpty())
     m_msgs.push_back({MessageHtml(markdown, AiMarkdownRole::Assistant), AiMarkdownRole::Assistant, info, time});

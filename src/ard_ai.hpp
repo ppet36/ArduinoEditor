@@ -22,10 +22,10 @@
 #include "ard_ai_seenint.hpp"
 #include "ard_cc.hpp"
 #include <cstdint>
+#include <memory>
 #include <unordered_map>
 #include <wx/event.h>
 #include <wx/timer.h>
-#include <memory>
 
 class ArduinoEditor;
 class AiExplainPopup;

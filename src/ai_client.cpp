@@ -31,8 +31,8 @@
 #include <set>
 #include <string>
 
-#include <nlohmann/json.hpp>
 #include <map>
+#include <nlohmann/json.hpp>
 
 #include <cstdio>
 #include <curl/curl.h>
@@ -877,10 +877,7 @@ bool HttpPostWithCurl(const AiSettings &settings,
   if (canceled) {
     curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
     curl_easy_setopt(curl, CURLOPT_XFERINFODATA, canceled);
-    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION,
-        +[](void *state, curl_off_t, curl_off_t, curl_off_t, curl_off_t) -> int {
-          return static_cast<std::atomic_bool *>(state)->load() ? 1 : 0;
-        });
+    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, +[](void *state, curl_off_t, curl_off_t, curl_off_t, curl_off_t) -> int { return static_cast<std::atomic_bool *>(state)->load() ? 1 : 0; });
   }
 
   CURLcode res = CURLE_OK;
@@ -1366,9 +1363,7 @@ std::future<AiClient::HttpResult> AiClient::RequestToolTurn(
       body["store"] = false;
       body["include"] = json::array({"reasoning.encrypted_content"});
     }
-    MergeExtraNoOverride(body, extra, {"model", "stream", "store", "input", "include",
-                                       "instructions", "messages", "tools",
-                                       "previous_response_id", "conversation"});
+    MergeExtraNoOverride(body, extra, {"model", "stream", "store", "input", "include", "instructions", "messages", "tools", "previous_response_id", "conversation"});
     AiClient client(settings);
     ToolStreamDecoder decoder(responses, onText);
     std::exception_ptr streamError;
