@@ -2,12 +2,19 @@
 set -euo pipefail
 
 lib_dir="$(realpath "$1")"
-llvm_lib_dir="$2"
+build_lib_path="$2"
 shift 2
+
+is_bundled_runtime() {
+    case "$1" in
+        libwx_*.so*|libclang*.so*|libLLVM*.so*|libjpeg.so*|libpng*.so*|libtiff*.so*|libpcre2-32.so*) return 0 ;;
+        *) return 1 ;;
+    esac
+}
 
 resolve_dependencies() {
     local output
-    output="$(LC_ALL=C LD_LIBRARY_PATH="$llvm_lib_dir" ldd "$1")"
+    output="$(LC_ALL=C LD_LIBRARY_PATH="$2" ldd "$1")" || return 1
     if [[ "$output" == *"not found"* ]]; then
         printf '%s\n%s\n' "Unresolved dependencies for $1" "$output" >&2
         return 1
@@ -26,12 +33,15 @@ copy_library() {
 }
 
 for executable in "$@"; do
-    dependencies="$(resolve_dependencies "$executable")"
+    dependencies="$(resolve_dependencies "$executable" "$build_lib_path")"
     while read -r name source; do
+        if ! is_bundled_runtime "$name"; then
+            continue
+        fi
+        copy_library "$name" "$source"
         case "$name" in
             libclang*.so*|libLLVM*.so*|libjpeg.so*|libpng*.so*|libtiff*.so*)
-                copy_library "$name" "$source"
-                closure="$(resolve_dependencies "$source")"
+                closure="$(resolve_dependencies "$source" "$build_lib_path")"
                 while read -r dependency path; do
                     case "$dependency" in
                         ''|libc.so.*|libm.so.*|libmvec.so.*|libdl.so.*|libpthread.so.*|librt.so.*|libresolv.so.*|libutil.so.*|ld-linux*.so.*|libgcc_s.so.*|libstdc++.so.*|libz.so.*)
@@ -44,9 +54,17 @@ for executable in "$@"; do
     done <<< "$dependencies"
 
     patchelf --set-rpath '$ORIGIN/../lib' "$executable"
-    output="$(LC_ALL=C env -u LD_LIBRARY_PATH ldd "$executable")"
-    if [[ "$output" == *"not found"* ]]; then
-        printf '%s\n%s\n' "Unresolved dependencies for staged $executable" "$output" >&2
-        exit 1
-    fi
+done
+
+for executable in "$@"; do
+    dependencies="$(resolve_dependencies "$executable" '')"
+    while read -r name source; do
+        # A desktop library can load a shared dependency before a bundled
+        # library needs it. Require local resolution for the selected runtimes.
+        if is_bundled_runtime "$name" &&
+            [[ "$(realpath "$source")" != "$lib_dir/$name" ]]; then
+            printf '%s\n' "$executable resolves $name outside the AppImage: $source" >&2
+            exit 1
+        fi
+    done <<< "$dependencies"
 done

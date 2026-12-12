@@ -123,7 +123,7 @@ docker info >/dev/null
     die "Docker image $DOCKER_IMAGE is missing or is not amd64"
 
 remote_preflight "$ARM_HOST" "$ARM_REPO" Darwin arm64 git make ditto file
-remote_preflight "$RPI_HOST" "$RPI_REPO" Linux aarch64 git make appimagetool dpkg-deb file
+remote_preflight "$RPI_HOST" "$RPI_REPO" Linux aarch64 git make appimagetool dpkg-deb file patchelf llvm-config-19
 
 TEMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/arduinoeditor-release.XXXXXX")"
 

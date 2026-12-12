@@ -20,6 +20,7 @@ LOCALE_SRC      := $(PLATFORM)/localization
 WX_PREFIX       := /opt/wx-3.3
 WX_CONFIG       ?= $(WX_PREFIX)/bin/wx-config
 LLVM_CONFIG     ?= llvm-config-19
+LLVM_LIBDIR     = $(shell $(LLVM_CONFIG) --libdir)
 
 BUILD_DIR       := build_rpi
 APPDIR          := $(BUILD_DIR)/AppDir
@@ -102,37 +103,20 @@ appdir: $(BUILD_DIR)/$(APP_BINARY) $(LOCALE_SRC)
 	cp -R $(LOCALE_SRC)/*               $(LOCALE_DEST)
 
 	printf '#!/bin/sh\n'                               >  $(APPDIR)/AppRun
-	printf 'HERE="$$(dirname "$$0")"\n'               >> $(APPDIR)/AppRun
+	printf 'HERE="$$(dirname "$$(readlink -f "$$0")")"\n' >> $(APPDIR)/AppRun
 	printf 'export PATH="$$HERE/usr/bin:$$PATH"\n'    >> $(APPDIR)/AppRun
-	printf 'export LD_LIBRARY_PATH="$$HERE/usr/lib:$$LD_LIBRARY_PATH"\n' >> $(APPDIR)/AppRun
 	printf 'exec "$$HERE/usr/bin/ArduinoEditor" "$$@"\n' >> $(APPDIR)/AppRun
 	chmod +x $(APPDIR)/AppRun
 
-.PHONY: bundle-wx
-bundle-wx:
-	@echo "==> Bundling wxWidgets from $(WX_PREFIX)"
-	mkdir -p $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_baseu-*.so*           $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_baseu_net-*.so*       $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_core-*.so*      $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_adv-*.so*       $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_html-*.so*      $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_stc-*.so*       $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_aui-*.so*       $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_propgrid-*.so*  $(APPDIR_LIB)
-	cp -a $(WX_PREFIX)/lib/libwx_gtk3u_xrc-*.so*       $(APPDIR_LIB)
-
-.PHONY: bundle-utils
-bundle-utils:
-	cp -aL /lib/aarch64-linux-gnu/libclang-19.so.19 $(APPDIR_LIB)
-	cp -aL /lib/aarch64-linux-gnu/libLLVM.so.19.1   $(APPDIR_LIB)
-	cp -aL /lib/aarch64-linux-gnu/libz3.so.4        $(APPDIR_LIB)
-	cp -aL /usr/bin/clang-format-19                 $(APPDIR_BIN)/clang-format
-	cp -aL /usr/local/bin/arduino-cli               $(APPDIR_BIN)
+.PHONY: bundle-runtime
+bundle-runtime: appdir
+	cp -L /usr/bin/clang-format-19 "$(APPDIR_BIN)/clang-format"
+	bash ../scripts/bundle-appimage-libs.sh "$(APPDIR_LIB)" "$(WX_PREFIX)/lib:$(LLVM_LIBDIR)" \
+	  "$(APPDIR_BIN)/$(APP_BINARY)" "$(APPDIR_BIN)/clang-format"
 
 .PHONY: appimage
-appimage: appdir bundle-wx bundle-utils
-	$(APPIMAGETOOL) $(APPDIR) $(APPIMAGE)
+appimage: bundle-runtime
+	APPIMAGE_EXTRACT_AND_RUN=1 "$(APPIMAGETOOL)" "$(APPDIR)" "$(APPIMAGE)"
 	@echo "==> Created $(APPIMAGE)"
 
 .PHONY: debroot

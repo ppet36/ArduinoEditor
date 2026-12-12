@@ -235,6 +235,8 @@ sudo apt install -y \
   curl
 ```
 
+For the AppImage build, install `patchelf` and make sure `appimagetool` is on your PATH.
+
 ### wxWidgets (custom build)
 
 The system wxWidgets package is **not** used on Raspberry Pi, because it is typically not built with the options
