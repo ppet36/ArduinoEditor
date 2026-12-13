@@ -1905,7 +1905,8 @@ std::string ArduinoCodeCompletion::GenerateInoHpp(const std::string &inoFilename
             ret = "static " + ret;
           }
 
-          // we compose the parameters "(type1 name1, type2 name2, ...)"
+          // Use unnamed parameters: array and function pointer types need the
+          // name inside the declarator, not after the type spelling.
           std::string params = "(";
           int numArgs = clang_Cursor_getNumArguments(cursor);
           for (int i = 0; i < numArgs; ++i) {
@@ -1915,14 +1916,7 @@ std::string ArduinoCodeCompletion::GenerateInoHpp(const std::string &inoFilename
             CXCursor argCur = clang_Cursor_getArgument(cursor, i);
             CXType argType = clang_getCursorType(argCur);
 
-            std::string argTypeStr = cxStringToStd(clang_getTypeSpelling(argType));
-            std::string argNameStr = cxStringToStd(clang_getCursorSpelling(argCur));
-
-            params += argTypeStr;
-            if (!argNameStr.empty()) {
-              params += " ";
-              params += argNameStr;
-            }
+            params += cxStringToStd(clang_getTypeSpelling(argType));
           }
 
           if (clang_isFunctionTypeVariadic(funcType)) {
