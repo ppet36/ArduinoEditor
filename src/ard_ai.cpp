@@ -3010,10 +3010,7 @@ void ArduinoAiActions::HandleCodexMessage(const json &message) {
     return;
   if (method == "item/agentMessage/delta" && params.value("turnId", "") == session.turnId) {
     session.reply += wxString::FromUTF8(params.value("delta", ""));
-    wxThreadEvent progress(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
-    progress.SetString(session.reply);
-    progress.SetInt(1);
-    OnAiSimpleChatProgress(progress);
+    PublishInteractivePreview(session.reply);
   } else if (method == "turn/completed") {
     const auto &turn = params.at("turn");
     if (turn.value("id", "") != session.turnId)
@@ -3482,12 +3479,8 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
   if (turn.pending.wait_for(std::chrono::seconds(0)) != std::future_status::ready) {
     if (m_editor && turn.root == GetSketchRoot()) {
       const auto preview = turn.TakeProgress();
-      if (!preview.IsEmpty()) {
-        wxThreadEvent progress(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
-        progress.SetInt(1);
-        progress.SetString(preview);
-        OnAiSimpleChatProgress(progress);
-      }
+      if (!preview.IsEmpty())
+        PublishInteractivePreview(m_interactiveChatPayload + preview);
     }
     return;
   }
@@ -3547,11 +3540,16 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
           if (id.empty() || !ids.insert(id).second)
             throw std::runtime_error("Missing or repeated tool call ID");
         }
+        if (!reply.IsEmpty())
+          m_interactiveChatPayload << reply << wxT("\n\n");
         for (const auto &call : calls) {
           const auto &function = turn.responses ? call : call.at("function");
           json output;
           try {
             const auto name = function.at("name").get<std::string>();
+            m_interactiveChatPayload << wxString::Format(_("Editor tool requested: `%s`"),
+                                                         wxString::FromUTF8(name))
+                                     << wxT("\n\n");
             const auto args = json::parse(function.at("arguments").get<std::string>());
             output = name == "propose_patch" ? ReviewHttpPatch(args) : RunEditorReadTool(name, args);
           } catch (const json::exception &) {
@@ -3567,6 +3565,7 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
                                                 {"content", output.dump()}});
           }
         }
+        PublishInteractivePreview(m_interactiveChatPayload);
         turn.StartRequest();
         m_httpToolTimer.Start(50);
         return;
@@ -3591,7 +3590,7 @@ void ArduinoAiActions::PollHttpToolTurn(wxTimerEvent &) {
     return;
   }
   AppendAssistantPlaintextToTranscript(reply, inputTokens, outputTokens, totalTokens);
-  m_interactiveChatPayload = reply;
+  m_interactiveChatPayload += reply;
   m_solveSession.finished = true;
   SendDoneEventToOrigin();
   StopCurrentAction();
@@ -4866,8 +4865,9 @@ bool ArduinoAiActions::ApplyAiModelSolution(const wxString &reply) {
     // UI summary: one line per request
     for (const auto &req : infoRequests) {
       m_interactiveChatPayload.Append(
-          wxString::Format(_("<info with type %s requested>\n"), req.type));
+          wxString::Format(_("Editor tool requested: `%s`"), req.type) + wxT("\n\n"));
     }
+    PublishInteractivePreview(m_interactiveChatPayload);
 
     // Produce responses for ALL requests
     wxString allResponses;
@@ -5163,6 +5163,13 @@ void ArduinoAiActions::OnAiSimpleChatSuccess(wxThreadEvent &event) {
       }
       break;
   }
+}
+
+void ArduinoAiActions::PublishInteractivePreview(const wxString &text) {
+  wxThreadEvent progress(wxEVT_AI_SIMPLE_CHAT_PROGRESS);
+  progress.SetString(text);
+  progress.SetInt(1);
+  OnAiSimpleChatProgress(progress);
 }
 
 void ArduinoAiActions::OnAiSimpleChatProgress(wxThreadEvent &event) {

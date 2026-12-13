@@ -290,6 +290,7 @@ private:
   void OnAiSimpleChatSuccess(wxThreadEvent &event);
   void OnAiSimpleChatError(wxThreadEvent &event);
   void OnAiSimpleChatProgress(wxThreadEvent &event);
+  void PublishInteractivePreview(const wxString &text);
   void OnDiagnosticsUpdated(wxThreadEvent &evt);
 
   void InsertAiGeneratedDocComment(const wxString &reply);

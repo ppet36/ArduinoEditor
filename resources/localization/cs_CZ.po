@@ -909,6 +909,10 @@ msgstr ""
 msgid "<info with type %s requested>\n"
 msgstr "<informace API typu %s byla vyžádána>\n"
 
+#, c-format
+msgid "Editor tool requested: `%s`"
+msgstr "Vyžádaný nástroj editoru: `%s`"
+
 msgid "<loading programmers...>"
 msgstr "<nahrávají se programátory...>"
 
