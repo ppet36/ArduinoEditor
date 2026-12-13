@@ -1625,6 +1625,8 @@ void ArduinoAiActions::GenerateDocCommentsForCurrentFile() {
 
   std::vector<SymbolInfo> allSyms =
       completion->GetAllSymbols(m_editor->GetFilePath(), code);
+  const std::string sketchRoot = GetSketchRoot();
+  const std::string currentFile = NormalizeFilename(sketchRoot, m_editor->GetFilePath());
 
   wxStyledTextCtrl *stc = GetStc();
   if (!stc) {
@@ -1652,8 +1654,8 @@ void ArduinoAiActions::GenerateDocCommentsForCurrentFile() {
       continue;
     }
 
-    // check current file
-    if (s.file != m_editor->GetFilePath()) {
+    // Clang reports sketch definitions under the synthetic .ino.cpp path.
+    if (NormalizeFilename(sketchRoot, s.file) != currentFile) {
       continue;
     }
 
@@ -1734,6 +1736,8 @@ void ArduinoAiActions::GenerateDocCommentsForCurrentClass() {
 
   std::vector<SymbolInfo> allSyms =
       completion->GetAllSymbols(m_editor->GetFilePath(), code);
+  const std::string sketchRoot = GetSketchRoot();
+  const std::string currentFile = NormalizeFilename(sketchRoot, m_editor->GetFilePath());
 
   wxStyledTextCtrl *stc = GetStc();
   if (!stc) {
@@ -1767,7 +1771,7 @@ void ArduinoAiActions::GenerateDocCommentsForCurrentClass() {
       continue;
     }
 
-    if (s.file != m_editor->GetFilePath()) {
+    if (NormalizeFilename(sketchRoot, s.file) != currentFile) {
       continue;
     }
 
