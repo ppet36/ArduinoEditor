@@ -85,7 +85,7 @@ $(LOCALE_SRC):
 appdir: $(BUILD_DIR)/$(APP_BINARY) $(LOCALE_SRC)
 	@echo "==> Creating AppDir structure"
 	rm -rf $(APPDIR)
-	mkdir -p $(APPDIR_BIN) $(APPDIR_LIB) $(LOCALE_DEST)
+	mkdir -p $(APPDIR_BIN) $(APPDIR_LIB) $(LOCALE_DEST) "$(APPDIR_SHARE)/applications"
 
 	cp $(BUILD_DIR)/$(APP_BINARY) $(APPDIR_BIN)/$(APP_BINARY)
 
@@ -96,6 +96,7 @@ appdir: $(BUILD_DIR)/$(APP_BINARY) $(LOCALE_SRC)
 	printf "Icon=ArduinoEditor\n"                      >> $(DESKTOP_FILE)
 	printf "Categories=Development;IDE;Electronics;\n" >> $(DESKTOP_FILE)
 	printf "Terminal=false\n"                          >> $(DESKTOP_FILE)
+	cp "$(DESKTOP_FILE)" "$(APPDIR_SHARE)/applications/"
 
 	cp $(RESOURCE_DIR)/$(APP_NAME).png  $(ICON_256)
 	cp /usr/local/bin/arduino-cli       $(APPDIR_BIN)
@@ -115,9 +116,11 @@ bundle-runtime: appdir
 	  "$(APPDIR_BIN)/$(APP_BINARY)" "$(APPDIR_BIN)/clang-format"
 
 .PHONY: appimage
-appimage: bundle-runtime
+appimage: bundle-runtime appimage-metainfo
 	APPIMAGE_EXTRACT_AND_RUN=1 "$(APPIMAGETOOL)" "$(APPDIR)" "$(APPIMAGE)"
 	@echo "==> Created $(APPIMAGE)"
+
+include appimage-metainfo.mk
 
 .PHONY: debroot
 debroot:

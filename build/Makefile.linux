@@ -135,7 +135,7 @@ bundle_arduino_cli: appdir
 
 
 # Build AppImage
-appimage: bundle_runtime bundle_arduino_cli
+appimage: bundle_runtime bundle_arduino_cli appimage-metainfo
 	@command -v "$(APPIMAGETOOL)" >/dev/null 2>&1 || { \
 	  echo "ERROR: '$(APPIMAGETOOL)' not found in PATH."; \
 	  echo "       Install it (e.g. appimagetool from AppImageKit) and retry."; \
@@ -150,4 +150,6 @@ clean: clean_appimage
 
 clean_appimage:
 	rm -rf "$(APPDIR)" "$(APPIMAGE_OUT)"
+
+include appimage-metainfo.mk
 
