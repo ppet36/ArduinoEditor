@@ -336,8 +336,7 @@ wxString ArduinoEditorUpdateDialog::BuildReleaseNotesMarkdown(const AeReleaseInf
   wxString header = JoinLines({wxString::Format(wxT("## %s"), title),
                                wxString::Format(wxT("- **Version:** %s"), rel.version),
                                rel.publishedAt.IsEmpty() ? wxString() : wxString::Format(wxT("- **Published:** %s"), rel.publishedAt),
-                               rel.htmlUrl.IsEmpty() ? wxString() : wxString::Format(wxT("- **GitHub:** [%s](%s)"), rel.htmlUrl, rel.htmlUrl),
-                               wxString()});
+                               rel.htmlUrl.IsEmpty() ? wxString() : wxString::Format(wxT("- **GitHub:** [%s](%s)"), rel.htmlUrl, rel.htmlUrl)});
 
   wxString body = rel.bodyMd;
   body.Trim(true).Trim(false);
@@ -346,7 +345,7 @@ wxString ArduinoEditorUpdateDialog::BuildReleaseNotesMarkdown(const AeReleaseInf
     body = wxT("_No release notes provided._");
   }
 
-  return header + body + wxT("\n");
+  return header + wxT("\n") + body + wxT("\n");
 }
 
 ArduinoEditorUpdateDialog::ArduinoEditorUpdateDialog(wxWindow *parent, wxConfigBase &cfg, const AeReleaseInfo &rel)
@@ -379,8 +378,8 @@ ArduinoEditorUpdateDialog::ArduinoEditorUpdateDialog(wxWindow *parent, wxConfigB
 
   btns->Add(btnOpen, 0, wxRIGHT, 8);
   btns->AddStretchSpacer(1);
-  btns->Add(btnLater, 0, wxRIGHT, 8);
-  btns->Add(btnIgnore, 0);
+  btns->Add(btnIgnore, 0, wxRIGHT, 8);
+  btns->Add(btnLater, 0);
 
   root->Add(btns, 0, wxALL | wxEXPAND, 10);
 
@@ -398,8 +397,8 @@ ArduinoEditorUpdateDialog::ArduinoEditorUpdateDialog(wxWindow *parent, wxConfigB
 }
 
 void ArduinoEditorUpdateDialog::OnOpenGitHub() {
-  if (!m_rel.htmlUrl.IsEmpty()) {
-    wxLaunchDefaultBrowser(m_rel.htmlUrl);
+  if (!m_rel.htmlUrl.IsEmpty() && wxLaunchDefaultBrowser(m_rel.htmlUrl)) {
+    EndModal(wxID_OK);
   }
 }
 
